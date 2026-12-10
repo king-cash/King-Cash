@@ -1872,7 +1872,7 @@ function rain(){for(var i=0;i<34;i++){var c=document.createElement('i'),z=18+Mat
 function plus(n){var e=document.createElement('div');e.className='pl';e.textContent='+'+n;FX.appendChild(e);setTimeout(function(){e.remove()},1900)}
 function flash(){var e=document.createElement('div');e.className='fl';FX.appendChild(e);setTimeout(function(){e.remove()},950)}
 function open(){G.hidden=false;lay();A();document.body.classList.add('locked');requestAnimationFrame(function(){G.classList.add('on')})}
-function close(){if(busy){GZHardExit();return}G.classList.remove('on');document.body.classList.remove('locked');setTimeout(function(){G.hidden=true},350)}
+function close(){G.classList.remove('on');document.body.classList.remove('locked');setTimeout(function(){G.hidden=true},350)}
 var cupBet=10;GZBet.bar($('#game .gctl'),$('#game .pz-cups'),10,function(v){cupBet=v;$('#game .pz-cups').textContent='ادفع '+fmt(v)+' · تكسب '+fmt(v);var gi=$('#game .gctl .ginfo');if(gi)gi.textContent='الجولة بـ '+fmt(v)+' كوينز · لو كسبت تاخد '+fmt(v)+' كوينز مكسب ويرجعلك رهانك · فرصة الفوز 1 من 3'});
 window.openGame=open;window.GZ={get:function(){return (window.GZAuth&&window.GZAuth.user())?Number((document.getElementById('profile-coins').textContent||'0').replace(/,/g,''))||0:0},play:function(g,b){return window.GZAuth.play(g,b)},setCoins:function(n){window.GZAuth.setCoins(n)},snd:snd,tone:tone,A:A,mute:function(){mu=!mu;return mu},muted:function(){return mu},freeRound:function(){open();say('🎮 جولة مجانية – اضغط ابدأ')}};
 GS.onclick=go;$('#gx').onclick=close;
@@ -1952,7 +1952,7 @@ else{Z.snd.lose();say('😬 بدون جائزة! جرّب تاني');W.classList
 Z.setCoins(res.coins);upd();busy=false;WS.disabled=false;
 }
 function open(){O.hidden=false;upd();wInit();Z.A();document.body.classList.add('locked');requestAnimationFrame(function(){O.classList.add('on')})}
-function close(){if(busy){GZHardExit();return}O.classList.remove('on');document.body.classList.remove('locked');setTimeout(function(){O.hidden=true},350)}
+function close(){O.classList.remove('on');document.body.classList.remove('locked');setTimeout(function(){O.hidden=true},350)}
 var wBet=30;GZBet.bar($('#wheel .gctl'),WS,30,function(v){wBet=v;var gi=$('#wheel .ginfo').firstChild;if(gi)gi.nodeValue='اللفة بـ '+v+' كوينز · جوائز 10–500 · ×2 ×5 ×10 · لفة مجانية · لعبة مجانية · الحد الأدنى 30'},{vals:[30,50,100,200,500],min:30});
 window.openWheel=open;WS.onclick=spin;$('#wx').onclick=close;
 $('#wm').onclick=function(){this.textContent=Z.mute()?'🔇':'🔊'};
@@ -2137,7 +2137,7 @@ function rb(){var h='',n=0,sb=0,sw=0;
  bots.forEach(function(b){var w=b.s===1?b.bet*b.plan:0;n++;sb+=b.bet;sw+=w;h+=row(b.n,b.s===1?'x'+b.plan.toFixed(2):'x0',b.bet,w,b.s===1?'w':b.s===2?'l':'')});
  var st0=BL.scrollTop;BL.innerHTML=h;BL.scrollTop=st0;$('#cxn').textContent=n;$('#cxs').textContent=fmt(sb);$('#cxw').textContent=fmt(sw)}
 
-function close(){if(hasBet){GZHardExit();return}run=false;engStop();O.classList.remove('on');document.body.classList.remove('locked');setTimeout(function(){O.hidden=true},350)}
+function close(){if(hasBet){hasBet=false;myBet=0}run=false;engStop();O.classList.remove('on');document.body.classList.remove('locked');setTimeout(function(){O.hidden=true},350)}
 window.openCrash=function(){O.hidden=false;A();document.body.classList.add('locked');CB.textContent=fmt(Z.get());hist_ui();startWait();run=true;requestAnimationFrame(function(){O.classList.add('on');size()});setTimeout(size,400);if(!going){going=true;last=performance.now();requestAnimationFrame(frame)}};
 $('#cx').onclick=close;$('#cm').onclick=function(){mu=!mu;this.textContent=mu?'🔇':'🔊';if(mu)engStop();else if(ph==='fly')engStart()};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!O.hidden)close()});
@@ -2332,7 +2332,7 @@ async function open(){
  $('#sbal').textContent=fmt(Z.get());setWin(0);updBet();updAuto();updFree();msg('اضغط لف وجرّب حظك');
  requestAnimationFrame(function(){O.classList.add('on')});Z.A();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
  var d=await loadTop();if(!d)msg('اللعبة غير مفعّلة بعد — شغّل ملف slots_setup.sql في Supabase');else if(free>0)msg('عندك '+free+' لفة مجانية — اضغط لف!')}
-function close(){if(busy){GZHardExit();return}auto=false;updAuto();S.whirrOff();O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;cancelAnimationFrame(raf);setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){auto=false;updAuto();S.whirrOff();O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;cancelAnimationFrame(raf);setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 
 $('#sspin').onclick=spin;
 $('#sminus').onclick=function(){if(cust){cust=0;updBet();S.click();return}if(bi>0){bi--;updBet();S.click()}};
@@ -2528,7 +2528,7 @@ async function open(){
  $('#rbal').textContent=fmt(Z.get());$('#rwin').textContent='0';$('#rres').hidden=true;msg('اضغط على رقمك أو الخانة ثم اضغط لف');
  requestAnimationFrame(function(){O.classList.add('on');say(PHR[0])});Z.A();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
  var d=await loadInit();if(!d)msg('اللعبة غير مفعّلة بعد — شغّل ملف gz_roulette.sql في Supabase')}
-function close(){if(busy){GZHardExit();return}endLoop(L1);endLoop(L2);L1=L2=null;O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;cancelAnimationFrame(raf);setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){endLoop(L1);endLoop(L2);L1=L2=null;O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;cancelAnimationFrame(raf);setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#rspin').onclick=spin;$('#rundo').onclick=undo;$('#rclr').onclick=clearAll;$('#rreb').onclick=rebet;$('#rdbl').onclick=dbl;
 $('#rx').onclick=close;$('#rm').onclick=function(){this.textContent=Z.mute()?'🔇':'🔊'};
 $('#rstage').onclick=function(){if(busy)fast=true};
@@ -2806,7 +2806,7 @@ async function open(){
  dropIn(randGrid());
  requestAnimationFrame(function(){O.classList.add('on')});Z.A();ambOn();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
  var d=await loadTop();if(!d)msg('اللعبة غير مفعّلة بعد — شغّل ملف gz_crystal.sql في Supabase')}
-function close(){if(busy){GZHardExit();return}auto=false;updAuto();ambOff();O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;cancelAnimationFrame(raf);setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){auto=false;updAuto();ambOff();O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;cancelAnimationFrame(raf);setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#cyspin').onclick=spin;
 $('#cyauto').onclick=function(){auto=!auto;updAuto();S.click();if(auto&&!busy)spin()};
 $('#cypayb').onclick=function(){S.click();showPay()};
@@ -2897,7 +2897,7 @@ async function open(){
  $('#clbal').textContent=fmt(Z.get());$('#clwin').textContent='0';deck();upd();msg('اختار لونك وحدد رهانك');
  requestAnimationFrame(function(){O.classList.add('on')});Z.A();
  var d=await loadInit();if(!d)msg('اللعبة غير مفعّلة بعد — شغّل ملف gz_color.sql في Supabase')}
-function close(){if(busy){GZHardExit();return}O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#clgo').onclick=play;$('#clx').onclick=close;
 $('#clm').onclick=function(){this.textContent=Z.mute()?'🔇':'🔊'};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)close()});
@@ -2966,7 +2966,7 @@ async function open(){
  $('#hbal').textContent=fmt(Z.get());$('#hwin').textContent='0';deck();$('#hnext').textContent='';show(rnd());rh();upd();msg('اختار أعلى أو أقل وحدد رهانك');
  requestAnimationFrame(function(){O.classList.add('on')});Z.A();
  var d=await loadInit();if(!d)msg('اللعبة غير مفعّلة بعد — شغّل ملف gz_payouts_x2.sql في Supabase')}
-function close(){if(busy){GZHardExit();return}O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#hhi').onclick=function(){play(1)};$('#hlo').onclick=function(){play(0)};$('#hx').onclick=close;
 $('#hm').onclick=function(){this.textContent=Z.mute()?'🔇':'🔊'};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)close()});
@@ -3047,7 +3047,7 @@ async function open(){
  $('#cnbal').textContent=fmt(Z.get());$('#cnwin').textContent='0';upd();rh();msg('اختار وجه أو كتابة وحدد رهانك');
  requestAnimationFrame(function(){O.classList.add('on')});Z.A();
  var d=await loadInit();if(!d)msg('اللعبة غير مفعّلة بعد — شغّل ملف gz_coin.sql في Supabase')}
-function close(){if(busy){GZHardExit();return}O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#cngo').onclick=play;$('#cnx').onclick=close;
 $('#cnm').onclick=function(){this.textContent=Z.mute()?'🔇':'🔊'};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)close()});
@@ -3130,7 +3130,7 @@ async function open(){
  upd();loadTiers().then(function(){if(!playing)upd()});requestAnimationFrame(function(){O.classList.add('on')});Z.A();
  var d=await loadInit();if(!d){msg('اللعبة غير مفعّلة بعد — شغّل ملف gz_mines.sql في Supabase');return}
  if(false&&d.round&&!playing){round={id:d.round.id,bet:d.round.bet};bet=Number(d.round.bet);NM=Number(d.round.mines_count)||NM;MU=Number(d.round.mult)||MU;build();(d.round.opened||[]).forEach(function(i){showIn(Number(i),1)});found=(d.round.opened||[]).length;playing=true;lockChips(true);$('#mngo').firstChild.textContent='جارية…';setEn(true);upd();msg('كمّل جولتك المفتوحة 💎')}}
-function close(){if(busy||playing){GZHardExit();return}O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#mngo').onclick=start;$('#mnx').onclick=close;
 $('#mnm').onclick=function(){this.textContent=Z.mute()?'🔇':'🔊'};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)close()});
@@ -3359,7 +3359,7 @@ async function open(){
  if(!ready){lock(true);msg('جاري تجهيز الحلبة 3D…');try{await loadThree();if(!G.r)initScene();ready=true;lock(racing);if(!racing)msg('اختار رقم الحصان وحدد رهانك')}catch(e){msg('تعذر تحميل محرك 3D — تأكد من الإنترنت وجرّب تاني');return}}
  cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame);resize();
  var d=await loadInit();if(!d){msg('اللعبة غير مفعّلة بعد — شغّل ملف gz_horse.sql في Supabase')}}
-function close(){if(busy||racing){GZHardExit();return}O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;cancelAnimationFrame(raf);crowdStop();setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;cancelAnimationFrame(raf);crowdStop();setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#hrgo').onclick=start;$('#hrx').onclick=close;
 $('#hrm').onclick=function(){this.textContent=Z.mute()?'🔇':'🔊';if(Z.muted())crowdSet(0)};
 window.addEventListener('resize',resize);
@@ -3666,7 +3666,7 @@ function upd(){[].forEach.call($('#mbchips').querySelectorAll('.rl-chip'),functi
 async function open(){O.hidden=false;isOpen=true;musicOn();document.body.classList.add('locked');$('#mbbal').textContent=fmt(Z.get());requestAnimationFrame(function(){O.classList.add('on')});
  if(!ready){msg('جاري تجهيز العالم 3D…');try{await loadThree();if(!Rn)await initScene();ready=true;tier=0;reset();obs=genObs(7,.3,0);buildWorld();upd()}catch(e){msg('تعذر تحميل محرك 3D — تأكد من الإنترنت وجرّب تاني');return}}
  resize();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame);upd()}
-function close(){if(st==='run'||st==='count'){GZHardExit();return}loopsOff();musicOff();hideWin();O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;cancelAnimationFrame(raf);setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){loopsOff();musicOff();hideWin();O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;cancelAnimationFrame(raf);setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 LV.forEach(function(v,i){var b=document.createElement('button');b.type='button';b.className='rl-chip';b.style.setProperty('--c',LC[i]);b.textContent=v;b.onclick=function(){if(st!=='idle')return;bet=v;Z.snd.tick();upd()};$('#mbchips').appendChild(b)});
 GZBet.custom($('#mbchips'),function(v){bet=v;upd()},function(){return st!=='idle'});
 O.addEventListener('touchstart',function(e){if(st!=='run')return;var t=e.touches[0];tx0=t.clientX;ty0=t.clientY;tdx=0},{passive:true});
@@ -4195,7 +4195,7 @@ async function open(){
   else{var fb=$('#ltfb');fb.className='lt-fb';fb.textContent='🎱'}});
  Z.A();
  var d=await loadInit();if(!d)msg('اللعبة غير مفعّلة بعد — شغّل ملف 04_lottery_game.sql في Supabase')}
-function close(){if(busy){GZHardExit();return}O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;if(glOK)LT3D.stop();fbStop();setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;if(glOK)LT3D.stop();fbStop();setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#ltgo').onclick=play;$('#ltx').onclick=close;$('#ltm').onclick=function(){this.textContent=Z.mute()?'🔇':'🔊'};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)close()});
 window.addEventListener('resize',function(){if(isOpen&&glOK)LT3D.resize()});
@@ -4392,7 +4392,7 @@ async function open(){
  var d=await loadInit();if(!d)msg('اللعبة غير مفعّلة بعد — شغّل ملف 02_dice_game.sql في Supabase');
  await pr;
  if(ready&&G){if(G.mode!=='roll'&&G.mode!=='shake'){G.mode='idle';G.camT=0}resizeGL();if(isOpen)startLoop()}}
-function close(){if(busy){GZHardExit();return}O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;stopLoop();setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;stopLoop();setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#dcgo').onclick=play;$('#dcx').onclick=close;
 $('#dcm').onclick=function(){this.textContent=Z.mute()?'🔇':'🔊'};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)close()});
@@ -4524,7 +4524,7 @@ async function open(){
   $('#ckbetv').textContent=fmt(bet);lock(true);msg('كمّلنا جولتك المفتوحة — كمّل ولا اسحب؟')}
  else if(!round)setDiff();
  cashUI()}
-function close(){if(busy||round){GZHardExit();return}O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#ckgo').onclick=go;$('#ckcash').onclick=cash;$('#ckx').onclick=close;
 $('#ckm').onclick=function(){this.textContent=Z.mute()?'🔇':'🔊'};
 document.addEventListener('keydown',function(e){if(!isOpen)return;if(e.key==='Escape')close();else if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();go()}else if(e.key==='Enter')cash()});
@@ -4862,7 +4862,7 @@ async function open(){
  if(d.mult)MULT=Number(d.mult);if(d.levels)LV=Number(d.levels)||3;
  if(false&&d.round&&!round){round={id:d.round.id,bet:Number(d.round.bet)};bet=round.bet;level=Number(d.round.level)||0;$('#drbetv').textContent=fmt(bet);setLevel(level,true);pips();lock(true);msg('كمّلنا جولتك المفتوحة — اختار بابك')}
  $('#drprize').textContent=fmt((round?round.bet:bet)*MULT)}
-function close(){if(busy||round){GZHardExit();return}musicStop();O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){musicStop();O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#drgo').onclick=startRound;$('#drx').onclick=close;
 $('#drm').onclick=function(){var m=Z.mute();this.textContent=m?'🔇':'🔊';if(m)musicStop();else if(isOpen)musicStart()};
 document.addEventListener('keydown',function(e){if(!isOpen)return;if(e.key==='Escape')close();else if(round&&!busy&&'123'.indexOf(e.key)>=0)pick(Number(e.key)-1)});
@@ -5055,7 +5055,7 @@ async function open(){
  TAB={};Object.keys(d.tables).forEach(function(k){TAB[Number(k)]=d.tables[k].map(Number)});
  if(d.min)MINB=Number(d.min);if(d.max)MAXB=Number(d.max);
  ready=true;lock(busy);layout();msg('من فضلك، ضع الرهان')}
-function close(){if(busy){GZHardExit();return}setAuto(false);sheet(false);O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
+function close(){setAuto(false);sheet(false);O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
 $('#pkgo').onclick=play;$('#pkx').onclick=close;
 $('#pkcoin').onclick=function(){if(busy)return;S.chip();sheet()};
 $('#pkauto').onclick=function(){S.chip();if(auto){setAuto(false);return}setAuto(true);if(!busy)play()};
@@ -6711,7 +6711,7 @@ init();
 $('xclose').onclick=()=>{try{parent.postMessage({topo:'close'},'*')}catch(e){}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('xclose').click()});
 <\/script></body></html></script>
-<script id="gz-topo-js">window.GZHardExit=function(){try{location.reload()}catch(e){}};(function(){var O=document.getElementById('topo'),F=O.querySelector('iframe'),loaded=false;
+<script id="gz-topo-js">window.GZHardExit=function(){};(function(){var O=document.getElementById('topo'),F=O.querySelector('iframe'),loaded=false;
 function open(){if(!loaded){F.srcdoc=document.getElementById('gz-topo-src').textContent.replace(/<\\\/script/g,'</script');loaded=true}else{try{F.contentWindow.topoRefresh&&F.contentWindow.topoRefresh()}catch(e){}}O.hidden=false;document.body.classList.add('locked');requestAnimationFrame(function(){O.classList.add('on')})}
 function close(){O.classList.remove('on');document.body.classList.remove('locked');setTimeout(function(){O.hidden=true;try{F.srcdoc=''}catch(e){}loaded=false},350)}
 window.addEventListener('message',function(e){if(e.source===F.contentWindow&&e.data&&e.data.topo==='close')close()});
