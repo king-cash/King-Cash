@@ -1134,7 +1134,7 @@ body.locked header,body.locked main,body.locked footer{visibility:hidden}
   <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
   <div class="admin-card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h3>اللاعبون المسجلون</h3><button class="admin-action" id="admin-refresh" type="button">تحديث</button></div>
    <div class="adm-tools"><input class="adm-q" id="adm-pq" type="search" inputmode="numeric" dir="ltr" placeholder="ابحث برقم الهاتف"><span class="adm-chip" id="adm-ptotal">—</span></div>
-   <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>#</th><th>رقم الهاتف</th><th>النقاط</th><th>النوع</th><th>تاريخ التسجيل</th></tr></thead><tbody id="admin-players"><tr><td colspan="5">جارٍ التحميل…</td></tr></tbody></table></div></div>
+   <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>#</th><th>رقم الهاتف</th><th>النقاط</th><th>النوع</th><th>تاريخ التسجيل</th><th>الحالة</th></tr></thead><tbody id="admin-players"><tr><td colspan="6">جارٍ التحميل…</td></tr></tbody></table></div></div>
   </div>
   <div class="adm-sec" id="sec-active" hidden>
   <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
@@ -1488,7 +1488,7 @@ function userShape(u){
  return {id:u.id,username:phone||'لاعب',phone:phone};
 }
 function showProfile(profile){
- currentProfile=profile||{phone:'',coins:0,role:'player'};
+ currentProfile=profile||{phone:'',coins:0,role:'player'};try{checkBan()}catch(e){}
  syncAdminAccess();
  var phone=currentProfile.phone||(currentUser&&currentUser.phone)||'لاعب';
  if(currentUser){currentUser.phone=phone;currentUser.username=phone}
@@ -1685,14 +1685,31 @@ var admPlayersData=[];
 function renderPlayers(){
  var q=($('#adm-pq')&&$('#adm-pq').value||'').replace(/\D/g,''),body=$('#admin-players');body.textContent='';
  var rows=admPlayersData.filter(function(x){return !q||String(x.phone||'').replace(/\D/g,'').indexOf(q)>=0});
- var tot=0;rows.forEach(function(x){tot+=Number(x.coins)||0});
- $('#adm-ptotal').textContent='عدد اللاعبين: '+admNum(rows.length)+(q?' (من '+admNum(admPlayersData.length)+')':'')+' · إجمالي النقاط: '+admNum(tot);
- rows.forEach(function(x,i){var tr=document.createElement('tr');admCell(tr,i+1);admCell(tr,x.phone||'—').dir='ltr';admCell(tr,admNum(x.coins));admCell(tr,x.role||'player');admCell(tr,x.joined?new Date(x.joined).toLocaleDateString('en-GB'):'—');body.appendChild(tr)});
- if(!rows.length)body.innerHTML='<tr><td colspan="5">لا يوجد لاعبون</td></tr>';
+ var tot=0,bn=0;rows.forEach(function(x){tot+=Number(x.coins)||0;if(x.banned)bn++});
+ $('#adm-ptotal').textContent='عدد اللاعبين: '+admNum(rows.length)+(q?' (من '+admNum(admPlayersData.length)+')':'')+' · إجمالي النقاط: '+admNum(tot)+(bn?' · محظورون: '+bn:'');
+ rows.forEach(function(x,i){var tr=document.createElement('tr');if(x.banned)tr.style.background='rgba(230,57,70,.08)';
+  admCell(tr,i+1);admCell(tr,x.phone||'—').dir='ltr';admCell(tr,admNum(x.coins));admCell(tr,x.role||'player');admCell(tr,x.joined?new Date(x.joined).toLocaleDateString('en-GB'):'—');
+  var td=document.createElement('td');
+  if(x.role==='admin'||!x.user_id){td.textContent='—'}
+  else{var st=document.createElement('div');st.className=x.banned?'neg':'pos';st.textContent=x.banned?'محظور':'نشط';td.appendChild(st);
+   if(x.banned&&x.ban_reason){var rs=document.createElement('small');rs.className='admin-note';rs.textContent=x.ban_reason;td.appendChild(rs)}
+   var bt=document.createElement('button');bt.type='button';bt.className='adm-ban '+(x.banned?'unban':'ban');bt.textContent=x.banned?'فك الحظر':'حظر';bt.addEventListener('click',function(){admBan(x,bt)});td.appendChild(bt)}
+  tr.appendChild(td);body.appendChild(tr)});
+ if(!rows.length)body.innerHTML='<tr><td colspan="6">لا يوجد لاعبون</td></tr>';
+}
+async function admBan(x,btn){
+ var ban=!x.banned,reason='';
+ if(ban){reason=window.prompt('سبب حظر '+(x.phone||'اللاعب')+' (هيظهر له):','مخالفة سياسات الموقع');if(reason===null)return}
+ else if(!window.confirm('فك الحظر عن '+(x.phone||'اللاعب')+'؟'))return;
+ btn.disabled=true;
+ var r=await getClient().rpc('admin_set_ban',{p_user:x.user_id,p_banned:ban,p_reason:reason});
+ btn.disabled=false;
+ if(r.error){adminStatus('تعذر تنفيذ الحظر: '+r.error.message+' (هل شغّلت 05_player_bans.sql؟)');window.alert('تعذر تنفيذ الأمر: '+r.error.message);return}
+ x.banned=ban;x.ban_reason=ban?(reason||null):null;renderPlayers();
 }
 async function refreshAdminPlayers(){
  if(!admIsAdmin())throw fail('غير مصرح لك باستخدام لوحة الإدارة.');
- var body=$('#admin-players');body.innerHTML='<tr><td colspan="5">جارٍ التحميل…</td></tr>';
+ var body=$('#admin-players');body.innerHTML='<tr><td colspan="6">جارٍ التحميل…</td></tr>';
  var r=await getClient().rpc('admin_list_players');
  if(r.error){r=await getClient().from('profiles').select('phone,coins,role').order('phone');if(r.error)throw fail(r.error.message)}
  admPlayersData=r.data||[];renderPlayers();
@@ -1753,6 +1770,21 @@ async function admToggleSub(tr,x){
  var mr=$('#adm-mon-refresh');if(mr)mr.addEventListener('click',loadMonitor);
  var ar=$('#adm-active-refresh');if(ar)ar.addEventListener('click',loadActive);
 })();
+
+/* ===== حالة الحظر عند اللاعب ===== */
+var gzBan=null;
+function banUi(){
+ var bar=$('#gz-ban-bar');
+ if(!gzBan){if(bar)bar.hidden=true;return}
+ if(!bar){bar=document.createElement('div');bar.id='gz-ban-bar';document.body.appendChild(bar)}
+ bar.hidden=false;bar.textContent='🚫 حسابك محظور من اللعب'+(gzBan.reason?' — السبب: '+gzBan.reason:'')+'. للاستفسار تواصل مع الإدارة.';
+}
+async function checkBan(){
+ if(!currentUser){gzBan=null;banUi();return}
+ try{var r=await getClient().rpc('gz_my_ban');gzBan=(r.data&&r.data.banned)?r.data:null}catch(e){gzBan=null}
+ banUi();
+}
+(function(){var g=$('#games');if(g)g.addEventListener('click',function(e){if(gzBan&&e.target.closest('[data-game]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();banUi();window.alert('حسابك محظور من اللعب'+(gzBan.reason?'\nالسبب: '+gzBan.reason:''))}},true)})();
 
 // ===================== المحفظة (إيداع / سحب) =====================
 // كل البيانات تذهب إلى Supabase (جدول wallet_requests) عبر دوال محمية RPC،
@@ -7170,6 +7202,9 @@ window.openTopo=open;})();</script>
 #admin-panel .live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25);margin-inline-end:6px}
 #admin-panel .adm-bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;min-width:60px}
 #admin-panel .adm-bar i{display:block;height:100%;background:linear-gradient(90deg,#e63946,#f59e0b,#12a36b)}
+#admin-panel .adm-ban{display:block;margin-top:6px;padding:7px 12px;border-radius:10px;font-weight:800;cursor:pointer;touch-action:manipulation}
+#admin-panel .adm-ban.ban{background:#e63946;color:#fff}#admin-panel .adm-ban.unban{background:#12a36b;color:#fff}
+#gz-ban-bar{position:fixed;left:0;right:0;top:0;z-index:99999;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#b3121f;color:#fff;font-weight:800;font-size:13.5px;text-align:center}#gz-ban-bar[hidden]{display:none}
 </style>
 <script id="gz-heartbeat">
 (function(){
