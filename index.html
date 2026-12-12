@@ -1539,7 +1539,9 @@ window.GZBet=(function(){
  return {MIN:MIN,MAX:MAX,custom:custom,bar:bar};
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')</script>
+<script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>')</script>
 <script>
 /* =====================================================================
    نظام الحسابات - واجهة رقم الهاتف + كلمة المرور
