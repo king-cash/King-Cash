@@ -4821,7 +4821,7 @@ async function init3d(){
  window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe($('#drscene'));
  resize();ready=true;setLevel(0,true);resize()}
 function frame(now){
- raf=requestAnimationFrame(frame);if(!ready||!isOpen)return;
+ if(!isOpen){raf=0;return}raf=requestAnimationFrame(frame);if(!ready)return;
  var dt=Math.min(.05,(now-lastT)/1000||.016);lastT=now;
  for(var i=TW.length-1;i>=0;i--){var w=TW[i],p=Math.min(1,(now-w.t0)/w.ms);w.fn(w.e(p));if(p>=1){TW.splice(i,1);w.res()}}
  /* وميض النور */
@@ -5045,7 +5045,7 @@ function draw(now){
   cx.shadowColor='rgba(255,210,60,.8)';cx.shadowBlur=10;cx.fillStyle=gg;cx.beginPath();cx.arc(W/2+b.x,b.y,R,0,6.283);cx.fill();cx.shadowBlur=0})
 }
 function frame(now){
- raf=requestAnimationFrame(frame);if(!isOpen)return;
+ if(!isOpen){raf=0;return}raf=requestAnimationFrame(frame);
  var dt=Math.min(50,now-(lastT||now));lastT=now;
  for(var i=balls.length-1;i>=0;i--){var b=balls[i];b.t+=dt;
   while(b.i<b.segs.length&&b.t>=b.segs[b.i].ms){var sg=b.segs[b.i];b.t-=sg.ms;
@@ -5497,7 +5497,7 @@ var $=function(s){return document.querySelector(s)},Z=window.GZ,O=$('#wheelout')
 function send(m){try{F.contentWindow.postMessage(m,'*')}catch(e){}}
 function open(){
  O.hidden=false;isOpen=true;document.body.classList.add('locked');
- if(!loaded){loaded=true;F.src=URL.createObjectURL(new Blob([$('#wo-src').textContent.split('<\\/script>').join('<'+'/script>')],{type:'text/html'}))}
+ if(!loaded){loaded=true;window.__gzLoadFrame(F,[$('#wo-src').textContent.split('<\\/script>').join('<'+'/script>')])}
  else send({t:'bal',coins:Z.get()});
  requestAnimationFrame(function(){O.classList.add('on')});try{Z.A()}catch(e){}}
 function close(){busy=false;try{F.src='about:blank'}catch(e){}loaded=false;O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
@@ -5695,7 +5695,7 @@ var $=function(s){return document.querySelector(s)},Z=window.GZ,O=$('#pulsar'),F
 function send(m){try{F.contentWindow.postMessage(m,'*')}catch(e){}}
 function open(){
  O.hidden=false;isOpen=true;document.body.classList.add('locked');
- if(!loaded){loaded=true;F.src=URL.createObjectURL(new Blob([$('#pl-src').textContent.split('<\\/script>').join('<'+'/script>')],{type:'text/html'}))}
+ if(!loaded){loaded=true;window.__gzLoadFrame(F,[$('#pl-src').textContent.split('<\\/script>').join('<'+'/script>')])}
  else send({t:'bal',coins:Z.get()});
  requestAnimationFrame(function(){O.classList.add('on')});try{Z.A()}catch(e){}}
 function close(){busy=false;try{F.src='about:blank'}catch(e){}loaded=false;send({t:'hide'});O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
@@ -6021,7 +6021,7 @@ async function sync(){
  if(d)send({t:'init',f:d.f,round:null,coins:Z.get()});else send({t:'init',off:true})}
 function open(){
  O.hidden=false;isOpen=true;document.body.classList.add('locked');
- if(!loaded){loaded=true;F.src=URL.createObjectURL(new Blob([$('#ov-src').textContent.split('<\\/script>').join('<'+'/script>')],{type:'text/html'}))}
+ if(!loaded){loaded=true;window.__gzLoadFrame(F,[$('#ov-src').textContent.split('<\\/script>').join('<'+'/script>')])}
  else sync();
  requestAnimationFrame(function(){O.classList.add('on')});try{Z.A()}catch(e){}}
 function close(){busy=false;forfeit();try{F.src='about:blank'}catch(e){}loaded=false;O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
@@ -6388,7 +6388,7 @@ async function sync(){
  if(d)send({t:'init',round:null,coins:Z.get()});else send({t:'init',off:true})}
 function open(){
  O.hidden=false;isOpen=true;document.body.classList.add('locked');
- if(!loaded){loaded=true;F.src=URL.createObjectURL(new Blob([$('#mg-src').textContent.split('<\\/script>').join('<'+'/script>')],{type:'text/html'}))}
+ if(!loaded){loaded=true;window.__gzLoadFrame(F,[$('#mg-src').textContent.split('<\\/script>').join('<'+'/script>')])}
  else sync();
  requestAnimationFrame(function(){O.classList.add('on')});try{Z.A()}catch(e){}}
 function close(){forfeit();busy=false;try{F.src='about:blank'}catch(e){}loaded=false;O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
@@ -6695,7 +6695,7 @@ async function sync(){
  if(d)send({t:'init',round:null,tables:d.tables||null,coins:Z.get()});else send({t:'init',off:true})}
 function open(){
  O.hidden=false;isOpen=true;document.body.classList.add('locked');
- if(!loaded){loaded=true;F.src=URL.createObjectURL(new Blob([$('#fr-src').textContent.split('<\\/script>').join('<'+'/script>')],{type:'text/html'}))}
+ if(!loaded){loaded=true;window.__gzLoadFrame(F,[$('#fr-src').textContent.split('<\\/script>').join('<'+'/script>')])}
  else sync();
  requestAnimationFrame(function(){O.classList.add('on')});try{Z.A()}catch(e){}}
 function close(){forfeit();busy=false;try{F.src='about:blank'}catch(e){}loaded=false;O.classList.remove('on');document.body.classList.remove('locked');isOpen=false;setTimeout(function(){if(!isOpen)O.hidden=true},350)}
@@ -7425,6 +7425,39 @@ if(sec){
  setInterval(count,8000);
  var ao=$('#admin-open');if(ao)ao.addEventListener('click',function(){setTimeout(count,500)})}
 })();
+</script>
+
+<style id="gz-fix-chat-theme-perf">
+/* ===== FIX 1: ألوان شات خدمة العملاء تتبع الثيم (ليلي ⇄ نهاري) =====
+   الوضع النهاري: خلفية فاتحة + كتابة غامقة | الوضع الليلي: خلفية غامقة + كتابة فاتحة */
+:root{--sup-surface:#fff;--sup-surface2:#f6f3ff;--sup-bubble:#fff;--sup-ink:#1c1640;--sup-muted:#5d5883;--sup-line:rgba(28,22,64,.14);--sup-err:#b4232f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sup-surface:#1d1745;--sup-surface2:#130f2e;--sup-bubble:#2c2566;--sup-ink:#f4f1ff;--sup-muted:#bcb6e0;--sup-line:rgba(255,255,255,.16);--sup-err:#ff8a94}}
+:root[data-theme="dark"]{--sup-surface:#1d1745;--sup-surface2:#130f2e;--sup-bubble:#2c2566;--sup-ink:#f4f1ff;--sup-muted:#bcb6e0;--sup-line:rgba(255,255,255,.16);--sup-err:#ff8a94}
+#sup-chat{background:var(--sup-surface);color:var(--sup-ink);border-color:var(--sup-line)}
+#sup-chat .sup-body,#admin-panel .sup-conv-body{background:var(--sup-surface2);border-color:var(--sup-line)}
+#sup-chat .sup-welcome{background:var(--sup-surface);color:var(--sup-muted)}
+#sup-chat .sup-m.them .sup-t,#admin-panel .sup-m.them .sup-t{background:var(--sup-bubble);color:var(--sup-ink);border-color:var(--sup-line)}
+#sup-chat .sup-m.me .sup-t,#admin-panel .sup-m.me .sup-t{color:#fff}
+#sup-chat .sup-time,#admin-panel .sup-time{color:var(--sup-muted)}
+#sup-chat .sup-note,#sup-chat .sup-err{color:var(--sup-err)}
+#sup-chat .sup-form{background:var(--sup-surface);border-top-color:var(--sup-line)}
+#sup-chat textarea,#admin-panel .sup-conv-form textarea{background:var(--sup-surface2);color:var(--sup-ink);border-color:var(--sup-line)}
+#sup-chat textarea:focus,#admin-panel .sup-conv-form textarea:focus{background:var(--sup-surface)}
+#sup-chat textarea::placeholder,#admin-panel .sup-conv-form textarea::placeholder{color:var(--sup-muted);opacity:1}
+#admin-panel .sup-dlg-box{background:var(--sup-surface);color:var(--sup-ink)}
+
+/* ===== FIX 2 (أداء): تخفيف أحمال الرسم على كروم ويندوز — سهل التراجع عنه بحذف السطرين ===== */
+/* 23 كارت لعبة كانت كل واحدة بتعمل blur للخلفية أثناء السكرول؛ استبدلناه بلون أغمق شوية بنفس الشكل تقريباً */
+.meta{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(20,10,50,.52)!important}
+/* أنيميشنات الصفحة الرئيسية بتقف لما لعبة تكون مفتوحة فوقها (مش ظاهرة أصلاً) */
+body.locked #games *,body.locked header *{animation-play-state:paused!important}
+</style>
+<script id="gz-fix-helpers">
+/* تحرير blob URL بتاع ألعاب الـ iframe بعد ما تتحمّل (كان بيتراكم في الذاكرة مع كل فتح لعبة) */
+window.__gzLoadFrame=function(F,parts){
+ var u=URL.createObjectURL(new Blob(parts,{type:'text/html'}));
+ F.addEventListener('load',function(){setTimeout(function(){try{URL.revokeObjectURL(u)}catch(e){}},2000)},{once:true});
+ F.src=u};
 </script>
 </body>
 </html>
