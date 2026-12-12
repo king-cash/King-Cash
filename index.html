@@ -1117,6 +1117,7 @@ body.locked header,body.locked main,body.locked footer{visibility:hidden}
    <button class="adm-tile t4" type="button" data-sec="players"><span class="ic">👥</span><b>اللاعبون</b><small>كل المسجلين وأرقامهم والإجمالي</small></button>
    <button class="adm-tile t5" type="button" data-sec="active"><span class="ic">🟢</span><b>اللاعبون النشطون</b><small>مين أونلاين ولاعب لعبة إيه</small><span class="bd" id="bd-active" style="background:#22c55e"></span></button>
    <button class="adm-tile t6" type="button" data-sec="monitor"><span class="ic">📊</span><b>المراقبة</b><small>نسبة فوز وخسارة كل لاعب في كل لعبة</small></button>
+   <button class="adm-tile t7" type="button" data-sec="support"><span class="ic">🎧</span><b>استفسار العملاء</b><small>رسائل اللاعبين من كل الأرقام والرد عليها</small><span class="bd" id="bd-support"></span></button>
   </div>
   <div class="adm-sec" id="sec-add" hidden>
   <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
@@ -1152,6 +1153,30 @@ body.locked header,body.locked main,body.locked footer{visibility:hidden}
    <p class="admin-note">اضغط على أي لاعب عشان تشوف فوزه وخسارته في كل لعبة لوحدها. «صافي اللاعب» = اللي كسبه أو خسره بالنقاط.</p>
    <div class="admin-table-wrap"><table class="admin-table"><thead id="adm-mon-head"></thead><tbody id="adm-mon-body"></tbody></table></div>
    <p id="adm-mon-msg" class="admin-note" role="status"></p></div>
+  </div>
+  <div class="adm-sec" id="sec-support" hidden>
+   <div id="sup-list-view">
+    <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
+    <div class="admin-card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h3>استفسار العملاء</h3><button class="admin-action" id="sup-refresh" type="button">تحديث</button></div>
+     <div class="adm-tools"><input class="adm-q" id="sup-q" type="search" inputmode="numeric" dir="ltr" placeholder="ابحث برقم لاعب"><span></span></div>
+     <p class="admin-note">اضغط على أي محادثة عشان تفتحها وترد. لما تخرج منها هتختار: مسح المحادثة أو استكمالها لاحقاً.</p>
+     <div class="sup-list" id="sup-list"></div>
+     <p id="sup-list-msg" class="admin-note" role="status"></p></div>
+   </div>
+   <div id="sup-conv-view" hidden>
+    <div class="admin-card">
+     <div class="sup-conv-head"><button class="sup-back" id="sup-back" type="button">↩ رجوع للمحادثات</button><div><b id="sup-conv-phone" dir="ltr"></b><span class="adm-chip" id="sup-conv-chip" hidden>⏳ متابعة لاحقاً</span></div></div>
+     <div class="sup-conv-body" id="sup-conv-body"></div>
+     <div class="sup-conv-form"><textarea id="sup-conv-in" rows="1" maxlength="1000" placeholder="اكتب ردك…" aria-label="الرد"></textarea><button class="admin-action" id="sup-conv-send" type="button">إرسال</button></div>
+     <p id="sup-conv-msg" class="admin-note" role="status"></p>
+    </div>
+   </div>
+   <div class="sup-dlg" id="sup-dlg" hidden><div class="sup-dlg-box" role="dialog" aria-modal="true" aria-label="الخروج من المحادثة">
+    <h3>الخروج من المحادثة</h3><p class="admin-note" id="sup-dlg-who"></p><p>تحب تعمل إيه في المحادثة دي؟</p>
+    <button class="sup-dbtn del" id="sup-d-del" type="button">🗑️ مسح المحادثة<small>تتمسح عندك وعند اللاعب نهائياً</small></button>
+    <button class="sup-dbtn later" id="sup-d-later" type="button">⏳ استكمال لاحقاً<small>تفضل محفوظة لمتابعة الاستفسار أو المشكلة مع اللاعب</small></button>
+    <button class="sup-dbtn stay" id="sup-d-stay" type="button">رجوع للمحادثة</button>
+   </div></div>
   </div>
  </div>
 </section>
@@ -1637,7 +1662,7 @@ $('#admin-add').addEventListener('click',async function(){
  catch(e){adminStatus('تعذر إضافة النقاط: '+(e.message||'خطأ غير معروف'))}finally{b.disabled=false}
 });
 /* ===== مركز التحكم: قوائم مخفية بتظهر بالضغط على الزرار ===== */
-var ADM_SECS=['add','dif','req','players','active','monitor'];
+var ADM_SECS=['add','dif','req','players','active','monitor','support'];
 var admTimer=null,admPeriod=null,admMonView='players';
 function admNum(n){return (Number(n)||0).toLocaleString('en-US')}
 function admGame(g){return g?(DIF_NAMES[g]||g):'🏠 في القائمة الرئيسية'}
@@ -1656,6 +1681,7 @@ function admShow(sec){
  if(sec==='players')refreshAdminPlayers().catch(function(e){adminStatus(e.message)});
  if(sec==='active'){loadActive();admTimer=setInterval(loadActive,15000)}
  if(sec==='monitor')loadMonitor();
+ if(sec==='support'&&window.GZSupportAdmin)window.GZSupportAdmin.open();
 }
 async function loadKpis(){
  if(!admIsAdmin())return;
@@ -7147,6 +7173,257 @@ window.openTopo=open;})();</script>
  setInterval(beat,25000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)beat()});
  setTimeout(beat,3000);
+})();
+</script>
+
+<style id="gz-support-css">
+/* ===== خدمة العملاء: أيقونة + شات اللاعب ===== */
+#sup-fab{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;width:58px;height:58px;border-radius:50%;border:0;padding:0;color:#fff;background:linear-gradient(135deg,#9b5de5 0%,#ff4d6d 100%);box-shadow:0 10px 24px rgba(155,93,229,.45),inset 0 2px 2px rgba(255,255,255,.35);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;transition:transform .15s}
+#sup-fab[hidden]{display:none}
+#sup-fab:active{transform:scale(.92)}
+#sup-fab svg{width:28px;height:28px;position:relative}
+#sup-fab:before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #9b5de5;opacity:0;animation:supRing 2.8s ease-out infinite;pointer-events:none}
+@keyframes supRing{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(1.6);opacity:0}}
+#sup-fab.nudge{animation:supNudge .9s ease}
+@keyframes supNudge{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+.sup-badge{position:absolute;top:-3px;right:-3px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:#e63946;color:#fff;font:800 12px/17px var(--body);text-align:center;border:2px solid #fff;box-sizing:border-box}
+.sup-badge[hidden]{display:none}
+#sup-chat{position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:55;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 140px));height:min(560px,calc(100dvh - 140px));display:flex;flex-direction:column;background:#fff;color:var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(40,20,100,.38);border:1px solid var(--line);animation:supIn .22s ease-out}
+#sup-chat[hidden]{display:none}
+@keyframes supIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@media(max-width:520px){#sup-chat{left:0;right:0;bottom:0;width:100%;height:min(80vh,640px);height:min(80dvh,640px);border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}
+#sup-chat .sup-head{display:flex;align-items:center;gap:11px;padding:13px 14px;color:#fff;background:linear-gradient(135deg,#7c3aed 0%,#ff4d6d 100%)}
+#sup-chat .sup-av{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+#sup-chat .sup-av svg{width:22px;height:22px}
+#sup-chat .sup-ht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+#sup-chat .sup-ht b{font-size:16px}
+#sup-chat .sup-ht small{font-size:12px;opacity:.9}
+#sup-chat .sup-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:16px;cursor:pointer;flex:none}
+#sup-chat .sup-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f6f3ff;overscroll-behavior:contain}
+.sup-welcome{align-self:center;max-width:92%;text-align:center;white-space:pre-line;padding:10px 14px;border-radius:14px;background:#fff;border:1px dashed rgba(124,58,237,.35);color:var(--muted);font-size:13.5px;line-height:1.6}
+.sup-note{align-self:center;max-width:92%;text-align:center;padding:7px 12px;border-radius:12px;background:rgba(230,57,70,.08);color:#b4232f;font-size:12.5px}
+.sup-m{max-width:84%;display:flex;flex-direction:column;gap:2px}
+.sup-m.me{align-self:flex-start}
+.sup-m.them{align-self:flex-end}
+.sup-t{padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.sup-m.me .sup-t{background:linear-gradient(135deg,#7c3aed,#9b5de5);color:#fff;border-bottom-right-radius:5px}
+.sup-m.them .sup-t{background:#fff;color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:5px}
+.sup-time{font-size:11px;color:var(--muted);padding:0 4px}
+.sup-m.me .sup-time{text-align:right}
+#sup-chat .sup-err{padding:7px 12px;background:rgba(230,57,70,.09);color:#b4232f;font-size:13px;text-align:center}
+#sup-chat .sup-err[hidden]{display:none}
+#sup-chat .sup-form{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--line);background:#fff}
+#sup-chat textarea{flex:1;min-width:0;resize:none;max-height:110px;padding:10px 13px;border-radius:15px;border:1px solid var(--line);background:#f6f3ff;color:var(--ink);font:inherit;font-size:15px;line-height:1.5;outline:none;margin:0}
+#sup-chat textarea:focus{border-color:#9b5de5;background:#fff}
+#sup-chat .sup-send{width:44px;height:44px;border-radius:50%;border:0;flex:none;color:#fff;background:linear-gradient(135deg,#7c3aed,#ff4d6d);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+#sup-chat .sup-send:disabled{opacity:.5;cursor:wait}
+#sup-chat .sup-send svg{width:20px;height:20px;transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){#sup-fab:before,#sup-fab.nudge,#sup-chat{animation:none}}
+
+/* ===== استفسار العملاء داخل لوحة الإدارة ===== */
+#admin-panel .adm-tile.t7{border-top:4px solid #06b6d4}
+#admin-panel .sup-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#admin-panel .sup-item{position:relative;display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:right;width:100%;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
+#admin-panel .sup-item:active{transform:scale(.99)}
+#admin-panel .sup-item.unread{border-color:#06b6d4;background:rgba(6,182,212,.08)}
+#admin-panel .sup-item-top{display:flex;justify-content:space-between;gap:10px;width:100%;align-items:center}
+#admin-panel .sup-item-pv{color:var(--muted);font-size:13.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#admin-panel .sup-item.unread .sup-item-pv{color:var(--ink);font-weight:700}
+#admin-panel .sup-n{position:absolute;top:10px;inset-inline-end:12px;margin-top:22px;min-width:22px;padding:1px 7px;border-radius:999px;background:#e63946;color:#fff;font-size:12px;font-weight:800;text-align:center}
+#admin-panel .sup-back{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:700;cursor:pointer}
+#admin-panel .sup-conv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#admin-panel .sup-conv-head>div{display:flex;align-items:center;gap:8px}
+#admin-panel .sup-conv-body{display:flex;flex-direction:column;gap:8px;height:min(52vh,460px);overflow-y:auto;padding:12px;border-radius:14px;background:#f6f3ff;border:1px solid var(--line)}
+#admin-panel .sup-conv-form{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+#admin-panel .sup-conv-form textarea{flex:1;min-width:0;resize:none;max-height:120px;margin:0;padding:10px 13px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;line-height:1.5}
+#admin-panel .sup-conv-form .admin-action:disabled{opacity:.5}
+#admin-panel .sup-dlg{position:fixed;inset:0;z-index:90;background:rgba(20,12,50,.55);display:grid;place-items:center;padding:18px}
+#admin-panel .sup-dlg[hidden]{display:none}
+#admin-panel .sup-dlg-box{width:min(420px,100%);background:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#admin-panel .sup-dlg-box h3{margin:0}
+#admin-panel .sup-dlg-box p{margin:0}
+#admin-panel .sup-dbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:800;font-size:15.5px;text-align:right;cursor:pointer}
+#admin-panel .sup-dbtn small{font-weight:500;color:var(--muted);font-size:12.5px}
+#admin-panel .sup-dbtn.del{border-color:rgba(230,57,70,.5);background:rgba(230,57,70,.07);color:#b4232f}
+#admin-panel .sup-dbtn.later{border-color:rgba(6,182,212,.55);background:rgba(6,182,212,.08)}
+#admin-panel .sup-dbtn.stay{align-items:center;font-weight:700}
+</style>
+<!-- ===== خدمة العملاء (واجهة اللاعب) ===== -->
+<button id="sup-fab" type="button" aria-label="خدمة العملاء" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h2.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4z"/><path d="M20 14h-2.5a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1H19a1 1 0 0 0 1-1v-4z"/><path d="M20 18v1a3 3 0 0 1-3 3h-3"/></svg><span class="sup-badge" id="sup-badge" hidden>0</span></button>
+<section id="sup-chat" role="dialog" aria-label="خدمة العملاء" hidden>
+ <div class="sup-head"><span class="sup-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h2.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4z"/><path d="M20 14h-2.5a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1H19a1 1 0 0 0 1-1v-4z"/><path d="M20 18v1a3 3 0 0 1-3 3h-3"/></svg></span><span class="sup-ht"><b>خدمة العملاء</b><small>بنرد عليك في أقرب وقت</small></span><button class="sup-x" id="sup-x" type="button" aria-label="إغلاق">✕</button></div>
+ <div class="sup-body" id="sup-body"></div>
+ <div class="sup-err" id="sup-err" hidden></div>
+ <div class="sup-form"><textarea id="sup-in" rows="1" maxlength="1000" placeholder="اكتب رسالتك…" aria-label="رسالتك"></textarea><button class="sup-send" id="sup-send" type="button" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button></div>
+</section>
+<script id="gz-support">
+(function(){'use strict';
+var $=function(s){return document.querySelector(s)};
+function rpc(n,a){var A=window.GZAuth;if(!A||!A.rpc)return Promise.reject(new Error('سجّل دخولك الأول'));return A.rpc(n,a||{})}
+function logged(){var A=window.GZAuth;return !!(A&&A.user&&A.user())}
+function fmtT(ts){try{return new Date(ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function fmtDT(ts){try{var d=new Date(ts),t=new Date();var tm=fmtT(ts);return d.toDateString()===t.toDateString()?tm:d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'})+' '+tm}catch(e){return ''}}
+function ago(ts){if(!ts)return '—';var s=Math.max(0,Math.round((Date.now()-new Date(ts).getTime())/1000));if(s<60)return s+' ث';if(s<3600)return Math.floor(s/60)+' د';if(s<86400)return Math.floor(s/3600)+' س';return Math.floor(s/86400)+' يوم'}
+function missing(e){return /gz_support|admin_support|schema cache|does not exist/i.test(String(e&&e.message||''))}
+function msgOf(e){return String(e&&e.message||'حصل خطأ، جرّب تاني')}
+function bubble(m,mine){
+ var d=document.createElement('div');d.className='sup-m '+(m.sender===mine?'me':'them');
+ var t=document.createElement('div');t.className='sup-t';t.textContent=m.body;
+ var ti=document.createElement('span');ti.className='sup-time';ti.textContent=fmtT(m.at);
+ d.appendChild(t);d.appendChild(ti);return d}
+function grow(el,max){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,max)+'px'}
+
+/* ================= جهة اللاعب ================= */
+var fab=$('#sup-fab'),panel=$('#sup-chat'),body=$('#sup-body'),inp=$('#sup-in'),sendBtn=$('#sup-send'),badge=$('#sup-badge'),errEl=$('#sup-err');
+if(fab&&panel){
+ var isOpen=false,lastId=0,threadId=null,sending=false,pulling=false,again=false,lastState=0,unread=0;
+ var showErr=function(t){errEl.textContent=t||'';errEl.hidden=!t};
+ var resetChat=function(ended){
+  lastId=0;threadId=null;body.textContent='';
+  var w=document.createElement('div');w.className='sup-welcome';w.textContent='أهلاً بيك في خدمة العملاء 👋\nاكتب استفسارك أو مشكلتك وهنرد عليك هنا في أقرب وقت.';body.appendChild(w);
+  if(ended){var n=document.createElement('div');n.className='sup-note';n.textContent='تم إنهاء المحادثة من خدمة العملاء. تقدر تبدأ محادثة جديدة في أي وقت.';body.appendChild(n)}};
+ var setBadge=function(n){unread=n;badge.hidden=!(n>0);badge.textContent=n>9?'9+':String(n)};
+ var nearBottom=function(){return body.scrollHeight-body.scrollTop-body.clientHeight<90};
+ var toBottom=function(){body.scrollTop=body.scrollHeight};
+ var pullOnce=async function(){
+  if(!logged())return;
+  var r;
+  try{r=await rpc('gz_support_fetch',{p_after:lastId,p_mark:true})}
+  catch(e){showErr(missing(e)?'الخدمة غير متاحة دلوقتي، جرّب بعد شوية.':'');return}
+  if(!r)return;showErr('');
+  if(!r.thread_id){if(threadId||lastId)resetChat(true);return}
+  if(threadId&&r.thread_id!==threadId){resetChat(false);again=true;return}
+  threadId=r.thread_id;
+  var stick=nearBottom()||lastId===0,added=false;
+  (r.messages||[]).forEach(function(m){if(m.id<=lastId)return;body.appendChild(bubble(m,'user'));lastId=m.id;added=true});
+  setBadge(0);if(added&&stick)toBottom()};
+ var pull=async function(){
+  if(pulling){again=true;return}
+  pulling=true;
+  try{do{again=false;await pullOnce()}while(again)}finally{pulling=false}};
+ var state=async function(){
+  lastState=Date.now();if(!logged())return;
+  try{var r=await rpc('gz_support_state');var n=Number(r&&r.unread)||0;
+   if(n>unread&&!isOpen){fab.classList.remove('nudge');void fab.offsetWidth;fab.classList.add('nudge')}
+   setBadge(isOpen?0:n)}catch(e){}};
+ var openChat=function(){
+  if(!logged())return;isOpen=true;panel.hidden=false;fab.setAttribute('aria-expanded','true');setBadge(0);
+  if(!body.firstChild)resetChat(false);
+  pull().then(function(){toBottom()});
+  setTimeout(function(){try{inp.focus({preventScroll:true})}catch(e){}},260)};
+ var closeChat=function(){isOpen=false;panel.hidden=true;fab.setAttribute('aria-expanded','false')};
+ var doSend=async function(){
+  if(sending)return;var t=inp.value.trim();if(!t)return;
+  if(!logged()){showErr('سجّل دخولك الأول');return}
+  sending=true;sendBtn.disabled=true;showErr('');
+  try{await rpc('gz_support_send',{p_body:t});inp.value='';grow(inp,110);await pull();toBottom()}
+  catch(e){showErr(missing(e)?'الخدمة غير متاحة دلوقتي، جرّب بعد شوية.':msgOf(e))}
+  finally{sending=false;sendBtn.disabled=false;try{inp.focus({preventScroll:true})}catch(e){}}};
+ var syncVis=function(){
+  var l=logged();fab.hidden=!l;
+  if(!l){if(isOpen)closeChat();lastId=0;threadId=null;body.textContent='';setBadge(0);lastState=0}
+  else if(!lastState)state()};
+ fab.addEventListener('click',function(){if(isOpen)closeChat();else openChat()});
+ $('#sup-x').addEventListener('click',closeChat);
+ sendBtn.addEventListener('click',doSend);
+ inp.addEventListener('input',function(){grow(inp,110)});
+ inp.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)){e.preventDefault();doSend()}});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)closeChat()});
+ var ub=$('#userbox');if(ub)new MutationObserver(syncVis).observe(ub,{attributes:true,attributeFilter:['hidden']});
+ setInterval(function(){
+  if(document.hidden||!logged())return;
+  if(isOpen)pull();else if(Date.now()-lastState>25000)state()},3500);
+ syncVis();setTimeout(syncVis,1500)}
+
+/* ================= جهة الإدارة ================= */
+var sec=$('#sec-support');
+if(sec){
+ var SETUP='خدمة العملاء لسه متفعّلتش — شغّل ملف 09_support_chat.sql في Supabase';
+ var lv=$('#sup-list-view'),cv=$('#sup-conv-view'),list=$('#sup-list'),lmsg=$('#sup-list-msg'),q=$('#sup-q');
+ var cbody=$('#sup-conv-body'),cin=$('#sup-conv-in'),csend=$('#sup-conv-send'),cmsg=$('#sup-conv-msg'),chip=$('#sup-conv-chip');
+ var dlg=$('#sup-dlg'),bd=$('#bd-support');
+ var cur=null,aLast=0,aTimer=null,rows=[],aPulling=false,aAgain=false,dlgAfter=null;
+ var visible=function(){return !sec.hidden};
+ var stopT=function(){if(aTimer){clearInterval(aTimer);aTimer=null}};
+ var startT=function(){stopT();aTimer=setInterval(function(){
+   if(!visible()){stopT();return}
+   if(document.hidden)return;
+   if(cur)pullA();else loadList()},cur?3000:8000)};
+ var renderList=function(){
+  var f=(q.value||'').replace(/\D/g,'');list.textContent='';
+  var rs=rows.filter(function(x){return !f||String(x.phone||'').replace(/\D/g,'').indexOf(f)>=0});
+  rs.forEach(function(x){
+   var b=document.createElement('button');b.type='button';b.className='sup-item'+(x.admin_unread>0?' unread':'');
+   var top=document.createElement('div');top.className='sup-item-top';
+   var ph=document.createElement('b');ph.dir='ltr';ph.textContent=x.phone||'—';
+   var tm=document.createElement('span');tm.className='admin-note';tm.textContent='منذ '+ago(x.last_msg_at);
+   top.appendChild(ph);top.appendChild(tm);
+   var pv=document.createElement('div');pv.className='sup-item-pv';pv.textContent=x.last_msg||'';
+   b.appendChild(top);b.appendChild(pv);
+   if(x.status==='later'){var c=document.createElement('span');c.className='adm-chip';c.textContent='⏳ متابعة لاحقاً';b.appendChild(c)}
+   if(x.admin_unread>0){var n=document.createElement('span');n.className='sup-n';n.textContent=String(x.admin_unread);b.appendChild(n)}
+   b.addEventListener('click',function(){openConv(x)});
+   list.appendChild(b)});
+  if(!rs.length){var e=document.createElement('p');e.className='admin-note';e.textContent=rows.length?'مفيش نتايج للبحث ده':'مفيش استفسارات لسه';list.appendChild(e)}};
+ var loadList=async function(){
+  try{var r=await rpc('admin_support_list');rows=r||[];renderList();lmsg.textContent=''}
+  catch(e){lmsg.textContent=missing(e)?SETUP:'تعذر التحميل: '+msgOf(e)}};
+ var showList=function(note){
+  cur=null;cv.hidden=true;lv.hidden=false;lmsg.textContent=note||'';loadList();startT()};
+ var openConv=function(x){
+  cur={id:x.id,phone:x.phone};aLast=0;cbody.textContent='';cmsg.textContent='';
+  lv.hidden=true;cv.hidden=false;$('#sup-conv-phone').textContent=x.phone||'—';chip.hidden=x.status!=='later';
+  pullA();startT()};
+ var pullAOnce=async function(){
+  if(!cur)return;var id=cur.id,r;
+  try{r=await rpc('admin_support_fetch',{p_thread:id,p_after:aLast})}
+  catch(e){
+   if(/اتمسحت/.test(msgOf(e))){showList('المحادثة دي اتمسحت');return}
+   cmsg.textContent=missing(e)?SETUP:msgOf(e);return}
+  if(!cur||cur.id!==id||!r)return;cmsg.textContent='';
+  if(r.thread)chip.hidden=r.thread.status!=='later';
+  var stick=cbody.scrollHeight-cbody.scrollTop-cbody.clientHeight<90||aLast===0,added=false;
+  (r.messages||[]).forEach(function(m){if(m.id<=aLast)return;cbody.appendChild(bubble(m,'admin'));aLast=m.id;added=true});
+  if(added&&stick)cbody.scrollTop=cbody.scrollHeight};
+ var pullA=async function(){
+  if(aPulling){aAgain=true;return}
+  aPulling=true;
+  try{do{aAgain=false;await pullAOnce()}while(aAgain)}finally{aPulling=false}};
+ var sendA=async function(){
+  var t=cin.value.trim();if(!t||!cur)return;
+  csend.disabled=true;cmsg.textContent='';
+  try{await rpc('admin_support_reply',{p_thread:cur.id,p_body:t});cin.value='';grow(cin,120);await pullA();cbody.scrollTop=cbody.scrollHeight}
+  catch(e){if(/اتمسحت/.test(msgOf(e)))showList('المحادثة دي اتمسحت');else cmsg.textContent=missing(e)?SETUP:'تعذر الإرسال: '+msgOf(e)}
+  finally{csend.disabled=false}};
+ var askLeave=function(after){
+  if(!cur){if(after)after();return}
+  dlgAfter=after||null;$('#sup-dlg-who').textContent='محادثة اللاعب: '+(cur.phone||'');dlg.hidden=false};
+ var doLeave=async function(action){
+  var c=cur;dlg.hidden=true;if(!c)return;stopT();
+  try{await rpc('admin_support_leave',{p_thread:c.id,p_action:action})}
+  catch(e){if(!/اتمسحت/.test(msgOf(e))){cmsg.textContent='تعذر التنفيذ: '+msgOf(e);startT();return}}
+  var cb=dlgAfter;dlgAfter=null;cur=null;
+  if(cb){cv.hidden=true;lv.hidden=false;cb()}else showList(action==='delete'?'تم مسح المحادثة عندك وعند اللاعب':'تم الحفظ — هتلاقيها في القائمة للمتابعة لاحقاً')};
+ $('#sup-back').addEventListener('click',function(){askLeave(null)});
+ $('#sup-d-del').addEventListener('click',function(){doLeave('delete')});
+ $('#sup-d-later').addEventListener('click',function(){doLeave('later')});
+ $('#sup-d-stay').addEventListener('click',function(){dlg.hidden=true;dlgAfter=null});
+ $('#sup-refresh').addEventListener('click',loadList);
+ q.addEventListener('input',renderList);
+ csend.addEventListener('click',sendA);
+ cin.addEventListener('input',function(){grow(cin,120)});
+ cin.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)){e.preventDefault();sendA()}});
+ var ac=$('#admin-close');
+ if(ac)ac.addEventListener('click',function(e){
+  if(cur&&visible()){e.stopImmediatePropagation();e.preventDefault();askLeave(function(){stopT();ac.click()})}},true);
+ window.GZSupportAdmin={open:function(){dlg.hidden=true;dlgAfter=null;showList('')}};
+ var count=async function(){
+  var p=$('#admin-panel');if(!p||!p.classList.contains('on')||document.hidden||!bd)return;
+  try{var n=Number(await rpc('admin_support_count'))||0;bd.textContent=n>0?String(n):''}catch(e){}};
+ setInterval(count,8000);
+ var ao=$('#admin-open');if(ao)ao.addEventListener('click',function(){setTimeout(count,500)})}
 })();
 </script>
 </body>
