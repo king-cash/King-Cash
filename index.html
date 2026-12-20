@@ -1198,6 +1198,45 @@ body.locked header,body.locked main,body.locked footer{visibility:hidden}
 
 <footer>© 2026 King Cash · العب في أي وقت</footer>
 
+<style id="sys-css">
+#admin-panel .adm-tiles.sys-tiles{grid-template-columns:repeat(2,1fr)}
+#admin-panel .adm-tile.on{box-shadow:0 0 0 2px #8e5cf7 inset}
+#admin-panel .adm-del{display:block;margin-top:6px;padding:7px 12px;border-radius:10px;font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation;background:transparent;color:#e63946;border:1.5px solid #e63946}
+#admin-panel .adm-del:hover{background:#e63946;color:#fff}
+#admin-panel .adm-del:disabled{opacity:.5;cursor:default}
+#admin-panel .sys-hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+#admin-panel .sys-state{font-weight:800;margin:4px 0 10px}
+#admin-panel .sys-danger{background:#e63946;color:#fff;border:0}
+.sys-modal{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,6,30,.7);backdrop-filter:blur(3px)}
+.sys-box{width:min(460px,100%);max-height:90vh;overflow:auto;background:#fff;color:#1c1640;border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.45);font-family:inherit;direction:rtl;text-align:right}
+.sys-box h3{margin:0 0 10px;font-size:20px}
+.sys-box.danger h3{color:#d62839}
+.sys-box.danger{border-top:6px solid #d62839}
+.sys-txt p{margin:8px 0;line-height:1.7;font-size:15px}
+.sys-row{display:flex;gap:10px;margin-top:16px}
+.sys-row button{flex:1;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation}
+.sys-no{background:#e8e4fa;color:#1c1640}
+.sys-yes{background:#6d3df0;color:#fff}
+.sys-box.danger .sys-yes{background:#d62839}
+#site-lock{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:radial-gradient(ellipse at 50% 0,#3b2290 0,#1b1245 50%,#0d0924 100%);color:#fff;font-family:inherit;direction:rtl;text-align:center}
+#site-lock[hidden]{display:none}
+#site-lock .sl-card{width:min(420px,100%);padding:26px 20px}
+#site-lock .sl-logo{display:inline-flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#ffd36a;font:inherit;font-weight:900;font-size:30px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;margin-bottom:18px}
+#site-lock .sl-logo span{font-size:54px;line-height:1}
+#site-lock .sl-ic{font-size:44px;margin:6px 0}
+#site-lock h2{margin:6px 0 8px;font-size:24px;line-height:1.5}
+#site-lock h3{margin:6px 0 10px;font-size:19px}
+#site-lock p{margin:6px 0;opacity:.9;line-height:1.7}
+#site-lock label{display:block;text-align:right;margin:14px 0 6px;font-weight:700}
+#site-lock input{width:100%;padding:13px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:17px;text-align:center;box-sizing:border-box}
+#site-lock .sl-row{display:flex;gap:10px;margin-top:14px}
+#site-lock .sl-row button{flex:1;padding:13px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation;background:#ffc83d;color:#2a1a00}
+#site-lock .sl-row button.sl-sec{background:rgba(255,255,255,.16);color:#fff}
+#site-lock .sl-row button:disabled{opacity:.55}
+#site-lock .wmsg{min-height:22px}
+#site-lock .wmsg.ok{color:#5df2b0}#site-lock .wmsg.err{color:#ff8a94}
+html.site-locked,html.site-locked body{overflow:hidden!important}
+</style>
 <section id="admin-panel" aria-label="لوحة الإدارة">
  <div class="admin-wrap">
   <div class="admin-head"><div><h2 style="font-family:var(--disp);font-size:30px">مركز التحكم · King Cash</h2><p class="admin-note">اختار القسم اللي عايزه من الأزرار</p></div><button class="admin-action" id="admin-close" type="button">إغلاق</button></div>
@@ -1212,7 +1251,48 @@ body.locked header,body.locked main,body.locked footer{visibility:hidden}
    <button class="adm-tile t7" type="button" data-sec="support"><span class="ic">🎧</span><b>استفسار العملاء</b><small>رسائل اللاعبين من كل الأرقام والرد عليها</small><span class="bd" id="bd-support"></span></button>
    <button class="adm-tile t8" type="button" data-sec="pwreq"><span class="ic">🔑</span><b>طلبات كلمة المرور</b><small>اللاعبون اللي نسوا الباسورد: ابعتها واتساب وامسح الطلب</small><span class="bd" id="bd-pw" style="background:#25d366"></span></button>
    <button class="adm-tile t9" type="button" data-sec="push"><span class="ic">🔔</span><b>الإشعارات</b><small>إرسال إشعار بلعبة جديدة أو تحديث لكل اللاعبين</small></button>
+   <button class="adm-tile t10" type="button" data-sec="system" style="border-top:4px solid #0ea5e9"><span class="ic">⚙️</span><b>تعديل في النظام</b><small>رقم الإيداع · غلق الموقع بالكامل · كلمة سر الفتح</small></button>
   </div>
+  <div class="adm-sec" id="sec-system" hidden>
+  <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
+  <div class="adm-tiles sys-tiles">
+   <button class="adm-tile" id="sys-btn-dep" type="button" style="border-top:4px solid #0ea5e9"><span class="ic">📱</span><b>تعديل رقم الإيداع</b><small>رقم المحفظة اللي بيظهر للاعبين في صفحة إيداع الرصيد</small></button>
+   <button class="adm-tile" id="sys-btn-lock" type="button" style="border-top:4px solid #e63946"><span class="ic">🔒</span><b>غلق الموقع بالكامل</b><small>رسالة «الموقع مغلق من قبل الإدارة» لكل اللاعبين</small></button>
+   <button class="adm-tile" id="sys-btn-adm" type="button" style="border-top:4px solid #8e5cf7"><span class="ic">👑</span><b>تحكم في الأدمن</b><small>تعيين أدمن أو إرجاعه لاعب عادي من قائمة أرقام اللاعبين</small></button>
+  </div>
+  <div class="admin-card" id="sys-dep" hidden>
+   <h3>تعديل رقم محفظة الإيداع</h3>
+   <p class="admin-note">الرقم الحالي اللي بيظهر للاعبين: <b id="sys-dep-cur" dir="ltr">…</b></p>
+   <label for="sys-dep-in">الرقم الجديد</label>
+   <input id="sys-dep-in" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off">
+   <button class="admin-action" id="sys-dep-save" type="button">حفظ الرقم الجديد</button>
+   <p id="sys-dep-msg" class="wmsg" role="status"></p>
+  </div>
+  <div class="admin-card" id="sys-adm" hidden>
+   <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h3>تحكم في الأدمن</h3><button class="admin-action" id="sys-adm-refresh" type="button">تحديث</button></div>
+   <p class="admin-note">أي حساب تعيّنه أدمن بياخد نفس صلاحيات لوحة الإدارة بالكامل. ولما تلغي الأدمن بيرجع لاعب عادي. تقدر تعيّن أكتر من أدمن. الحساب الجديد يفتح لوحة الإدارة بعد ما يعمل تحديث للصفحة أو يسجّل دخول من جديد.</p>
+   <div class="adm-tools"><input class="adm-q" id="sys-adm-q" type="search" inputmode="numeric" dir="ltr" placeholder="ابحث برقم الهاتف"><span class="adm-chip" id="sys-adm-count">—</span></div>
+   <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>#</th><th>رقم الهاتف</th><th>النقاط</th><th>الصلاحية</th><th>إجراء</th></tr></thead><tbody id="sys-adm-body"><tr><td colspan="5">جارٍ التحميل…</td></tr></tbody></table></div>
+   <p id="sys-adm-msg" class="wmsg" role="status"></p>
+  </div>
+  <div class="admin-card" id="sys-lock" hidden>
+   <h3>غلق الموقع بالكامل</h3>
+   <p class="sys-state" id="sys-lock-state">…</p>
+   <p class="admin-note">لما تقفل الموقع بتظهر لكل اللاعبين شاشة مكتوب فيها «الموقع مغلق من قبل الإدارة». الطريقة الوحيدة لفتحه: الضغط على أيقونة الموقع <b>10 مرات</b> في شاشة الغلق، وإدخال كلمة السر، وبعدها تختار فتح الموقع أو تسيبه مغلق.</p>
+   <label for="sys-lock-msg-in">رسالة إضافية تظهر تحت العنوان (اختياري)</label>
+   <input id="sys-lock-msg-in" type="text" maxlength="200" placeholder="مثال: صيانة مؤقتة، نرجع قريب">
+   <button class="admin-action sys-danger" id="sys-lock-go" type="button">🔒 غلق الموقع الآن</button>
+   <hr class="sys-hr">
+   <h3>كلمة سر فتح الموقع</h3>
+   <p class="admin-note" id="sys-pw-note">…</p>
+   <label for="sys-pw1">كلمة السر الجديدة (6 أحرف على الأقل)</label>
+   <input id="sys-pw1" type="password" dir="ltr" autocomplete="new-password">
+   <label for="sys-pw2">تأكيد كلمة السر</label>
+   <input id="sys-pw2" type="password" dir="ltr" autocomplete="new-password">
+   <button class="admin-action" id="sys-pw-save" type="button">حفظ كلمة السر</button>
+   <p id="sys-lock-msg" class="wmsg" role="status"></p>
+  </div>
+ </div>
   <div class="adm-sec" id="sec-add" hidden>
   <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
   <div class="admin-card"><h3>إضافة نقاط للاعب</h3><label for="admin-phone">رقم هاتف اللاعب</label><input id="admin-phone" type="tel" dir="ltr" placeholder="01xxxxxxxxx"><label for="admin-amount">عدد النقاط</label><input id="admin-amount" type="number" inputmode="numeric" dir="ltr" min="1" max="100000000" step="1" placeholder="اكتب عدد النقاط، مثال 250"><label for="admin-reason">ملاحظة (اختياري)</label><input id="admin-reason" type="text" maxlength="120" placeholder="مثال: نقاط بداية الموسم"><button class="admin-action" id="admin-add" type="button">إضافة النقاط</button><p id="admin-msg" class="admin-note" role="status" style="margin-top:10px"></p></div>
@@ -1229,7 +1309,7 @@ body.locked header,body.locked main,body.locked footer{visibility:hidden}
   <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
   <div class="admin-card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h3>اللاعبون المسجلون</h3><button class="admin-action" id="admin-refresh" type="button">تحديث</button></div>
    <div class="adm-tools"><input class="adm-q" id="adm-pq" type="search" inputmode="numeric" dir="ltr" placeholder="ابحث برقم الهاتف"><span class="adm-chip" id="adm-ptotal">—</span></div>
-   <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>#</th><th>رقم الهاتف</th><th>النقاط</th><th>النوع</th><th>تاريخ التسجيل</th><th>كلمة المرور</th><th>الحالة</th></tr></thead><tbody id="admin-players"><tr><td colspan="7">جارٍ التحميل…</td></tr></tbody></table></div></div>
+   <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>#</th><th>رقم الهاتف</th><th>النقاط</th><th>النوع</th><th>تاريخ التسجيل</th><th>كلمة المرور</th><th>الحالة والصلاحيات</th></tr></thead><tbody id="admin-players"><tr><td colspan="7">جارٍ التحميل…</td></tr></tbody></table></div></div>
   </div>
   <div class="adm-sec" id="sec-active" hidden>
   <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
@@ -2025,7 +2105,7 @@ async function loadPwReq(){
  });
 }
 var pwr=$('#pwr-refresh');if(pwr)pwr.addEventListener('click',function(){loadPwReq()});
-var ADM_SECS=['add','dif','req','players','active','monitor','support','pwreq','push'];
+var ADM_SECS=['add','dif','req','players','active','monitor','support','pwreq','push','system'];
 var admTimer=null,admPeriod=null,admMonView='players';
 function admNum(n){return (Number(n)||0).toLocaleString('en-US')}
 function admGame(g){return g?(DIF_NAMES[g]||g):'🏠 في القائمة الرئيسية'}
@@ -2047,6 +2127,7 @@ function admShow(sec){
  if(sec==='support'&&window.GZSupportAdmin)window.GZSupportAdmin.open();
  if(sec==='pwreq')loadPwReq();
  if(sec==='push')pushAdminOpen();
+ if(sec==='system')loadSystem();
 }
 async function loadKpis(){
  if(!admIsAdmin())return;
@@ -2069,7 +2150,8 @@ function renderPlayers(){
   if(x.role==='admin'||!x.user_id){td.textContent='—'}
   else{var st=document.createElement('div');st.className=x.banned?'neg':'pos';st.textContent=x.banned?'محظور':'نشط';td.appendChild(st);
    if(x.banned&&x.ban_reason){var rs=document.createElement('small');rs.className='admin-note';rs.textContent=x.ban_reason;td.appendChild(rs)}
-   var bt=document.createElement('button');bt.type='button';bt.className='adm-ban '+(x.banned?'unban':'ban');bt.textContent=x.banned?'فك الحظر':'حظر';bt.addEventListener('click',function(){admBan(x,bt)});td.appendChild(bt)}
+   var bt=document.createElement('button');bt.type='button';bt.className='adm-ban '+(x.banned?'unban':'ban');bt.textContent=x.banned?'فك الحظر':'حظر';bt.addEventListener('click',function(){admBan(x,bt)});td.appendChild(bt);
+    var dl=document.createElement('button');dl.type='button';dl.className='adm-del';dl.textContent='🗑 حذف الحساب';dl.addEventListener('click',function(){admDelete(x,dl)});td.appendChild(dl)}
   tr.appendChild(td);body.appendChild(tr)});
  if(!rows.length)body.innerHTML='<tr><td colspan="7">لا يوجد لاعبون</td></tr>';
 }
@@ -2181,7 +2263,7 @@ function walletTab(n){
 function walletBalance(){var c=curCoins().toLocaleString('en-US');$('#wl-bal').textContent=c;$('#wd-avail').textContent=c}
 async function loadDepositNumber(){
  var el=$('#dep-number');
- try{var r=await getClient().rpc('get_deposit_number');if(r.error)throw r.error;el.textContent=r.data||'—'}
+ try{var r=await getClient().rpc('get_wallet_number');if(r.error)r=await getClient().rpc('get_deposit_number');if(r.error)throw r.error;el.textContent=r.data||'—'}
  catch(e){el.textContent='تعذر تحميل الرقم'}
 }
 async function refreshMyRequests(){
@@ -2310,6 +2392,259 @@ async function refreshAdminRequests(){
 }
 $('#admin-req-refresh').addEventListener('click',function(){refreshAdminRequests().catch(function(e){wMsg('admin-req-msg',e.message)})});
 if(adminOpen)adminOpen.addEventListener('click',function(){refreshAdminRequests().catch(function(){})});
+
+/* ===================== تعديل في النظام + غلق الموقع + حذف لاعب ===================== */
+function sysMsg(id,t,ok){var e=$('#'+id);if(!e)return;e.textContent=t||'';e.className='wmsg'+(t?(ok?' ok':' err'):'')}
+function sysDigits(v){return String(v||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)})}
+function sysConfirm(o){
+ return new Promise(function(res){
+  var bg=document.createElement('div');bg.className='sys-modal';
+  var box=document.createElement('div');box.className='sys-box'+(o.danger?' danger':'');box.setAttribute('role','alertdialog');box.setAttribute('aria-modal','true');
+  var h=document.createElement('h3');h.textContent=o.title;box.appendChild(h);
+  var p=document.createElement('div');p.className='sys-txt';
+  (o.lines||[]).forEach(function(l){var d=document.createElement('p');d.textContent=l;p.appendChild(d)});box.appendChild(p);
+  var row=document.createElement('div');row.className='sys-row';
+  var yes=document.createElement('button');yes.type='button';yes.className='sys-yes';yes.textContent=o.ok||'تأكيد';
+  var no=document.createElement('button');no.type='button';no.className='sys-no';no.textContent=o.cancel||'إلغاء';
+  row.appendChild(yes);row.appendChild(no);box.appendChild(row);bg.appendChild(box);document.body.appendChild(bg);
+  function done(v){document.removeEventListener('keydown',kd,true);bg.remove();res(v)}
+  function kd(e){if(e.key==='Escape'){e.stopPropagation();done(false)}}
+  document.addEventListener('keydown',kd,true);
+  yes.addEventListener('click',function(){done(true)});no.addEventListener('click',function(){done(false)});
+  bg.addEventListener('click',function(e){if(e.target===bg)done(false)});
+  no.focus();
+ });
+}
+
+/* ----- قسم تعديل في النظام ----- */
+var sysInfo=null;
+function sysShowCard(which){
+ var d=$('#sys-dep'),l=$('#sys-lock'),a=$('#sys-adm'),bd=$('#sys-btn-dep'),bl=$('#sys-btn-lock'),ba=$('#sys-btn-adm');
+ if(d)d.hidden=which!=='dep';if(l)l.hidden=which!=='lock';if(a)a.hidden=which!=='adm';
+ if(bd)bd.classList.toggle('on',which==='dep');if(bl)bl.classList.toggle('on',which==='lock');if(ba)ba.classList.toggle('on',which==='adm');
+}
+function sysRender(){
+ var d=sysInfo||{};
+ var c=$('#sys-dep-cur');if(c)c.textContent=d.deposit_number||'— (لم يُحدَّد)';
+ var st=$('#sys-lock-state');if(st){st.textContent=d.locked?'🔴 الموقع مغلق حالياً':'🟢 الموقع مفتوح حالياً';st.style.color=d.locked?'#e63946':'#12a36b'}
+ var n=$('#sys-pw-note');if(n)n.textContent=d.has_password?'كلمة السر محدّدة. اكتب كلمة جديدة لو عايز تغيّرها.':'⚠ لسه ما حدّدتش كلمة سر. لازم تحدّدها قبل ما تقفل الموقع، لأنها الطريقة الوحيدة لفتحه.';
+}
+async function loadSystem(){
+ sysShowCard(null);sysMsg('sys-dep-msg','');sysMsg('sys-lock-msg','');
+ if(!admIsAdmin())return;
+ try{
+  var r=await getClient().rpc('admin_site_info');if(r.error)throw r.error;
+  sysInfo=r.data||{};sysRender();
+ }catch(e){sysInfo=null;sysRender();sysMsg('sys-lock-msg','تعذر تحميل بيانات النظام: '+(e.message||'')+' (هل شغّلت ملف 12_system_control.sql؟)')}
+}
+(function(){
+ var bd=$('#sys-btn-dep'),bl=$('#sys-btn-lock');
+ if(bd)bd.addEventListener('click',function(){sysShowCard('dep');var i=$('#sys-dep-in');if(i)i.value='';sysMsg('sys-dep-msg','')});
+ if(bl)bl.addEventListener('click',function(){sysShowCard('lock');sysMsg('sys-lock-msg','')});
+ var sv=$('#sys-dep-save');
+ if(sv)sv.addEventListener('click',async function(){
+  var v=sysDigits($('#sys-dep-in').value).replace(/\s|-/g,'');
+  if(!/^01\d{9}$/.test(v)){sysMsg('sys-dep-msg','اكتب رقم محفظة مصري صحيح: 11 رقم يبدأ بـ 01');return}
+  var ok=await sysConfirm({title:'تعديل رقم الإيداع',lines:['الرقم الجديد: '+v,'هيظهر للاعبين فوراً في صفحة إيداع الرصيد. تأكد إن الرقم صح، لأن اللاعبين هيحوّلوا عليه فلوس.'],ok:'نعم، احفظ الرقم'});
+  if(!ok)return;
+  sv.disabled=true;sysMsg('sys-dep-msg','جارٍ الحفظ…',true);
+  try{
+   var r=await getClient().rpc('admin_set_deposit_number',{p_number:v});if(r.error)throw r.error;
+   if(!sysInfo)sysInfo={};sysInfo.deposit_number=v;sysRender();$('#sys-dep-in').value='';
+   sysMsg('sys-dep-msg','تم تعديل رقم الإيداع ✔',true);
+  }catch(e){sysMsg('sys-dep-msg','تعذر الحفظ: '+(e.message||'خطأ')+' (هل شغّلت ملف 12_system_control.sql؟)')}
+  finally{sv.disabled=false}
+ });
+ var pw=$('#sys-pw-save');
+ if(pw)pw.addEventListener('click',async function(){
+  var a=$('#sys-pw1').value,b=$('#sys-pw2').value;
+  if(a.length<6){sysMsg('sys-lock-msg','كلمة السر لازم تكون 6 أحرف على الأقل');return}
+  if(a!==b){sysMsg('sys-lock-msg','كلمتا السر مش متطابقتين');return}
+  pw.disabled=true;sysMsg('sys-lock-msg','جارٍ الحفظ…',true);
+  try{
+   var r=await getClient().rpc('admin_set_unlock_password',{p_new:a});if(r.error)throw r.error;
+   if(!sysInfo)sysInfo={};sysInfo.has_password=true;sysRender();$('#sys-pw1').value='';$('#sys-pw2').value='';
+   sysMsg('sys-lock-msg','تم حفظ كلمة سر فتح الموقع ✔',true);
+  }catch(e){sysMsg('sys-lock-msg','تعذر الحفظ: '+(e.message||'خطأ')+' (هل شغّلت ملف 12_system_control.sql؟)')}
+  finally{pw.disabled=false}
+ });
+ var lk=$('#sys-lock-go');
+ if(lk)lk.addEventListener('click',async function(){
+  if(!sysInfo||!sysInfo.has_password){sysMsg('sys-lock-msg','حدّد كلمة سر فتح الموقع الأول، وبعدين اقفل الموقع.');return}
+  var extra=$('#sys-lock-msg-in').value.trim();
+  var ok=await sysConfirm({danger:true,title:'⚠ غلق الموقع بالكامل؟',lines:['الموقع هيتقفل فوراً على كل اللاعبين (وعليك انت كمان) وهتظهر لهم رسالة «الموقع مغلق من قبل الإدارة».','الطريقة الوحيدة لفتحه: الضغط على أيقونة الموقع 10 مرات في شاشة الغلق وإدخال كلمة السر.','متأكد إنك عايز تقفل الموقع؟'],ok:'نعم، اغلق الموقع',cancel:'إلغاء'});
+  if(!ok)return;
+  lk.disabled=true;sysMsg('sys-lock-msg','جارٍ الغلق…',true);
+  try{
+   var r=await getClient().rpc('admin_lock_site',{p_message:extra});if(r.error)throw r.error;
+   if(!sysInfo)sysInfo={};sysInfo.locked=true;sysRender();sysMsg('sys-lock-msg','');
+   setLock(true,extra);
+  }catch(e){sysMsg('sys-lock-msg','تعذر الغلق: '+(e.message||'خطأ')+' (هل شغّلت ملف 12_system_control.sql؟)')}
+  finally{lk.disabled=false}
+ });
+})();
+
+/* ----- تحكم في الأدمن ----- */
+var sysAdmData=[];
+function sysAdmRender(){
+ var body=$('#sys-adm-body');if(!body)return;body.textContent='';
+ var q=sysDigits($('#sys-adm-q').value).replace(/\D/g,'');
+ var na=sysAdmData.filter(function(x){return x.role==='admin'}).length;
+ $('#sys-adm-count').textContent='عدد الأدمن: '+na+' · إجمالي الحسابات: '+sysAdmData.length;
+ var rows=sysAdmData.filter(function(x){return !q||String(x.phone||'').replace(/\D/g,'').indexOf(q)>=0});
+ rows=rows.slice().sort(function(a,b){return (b.role==='admin')-(a.role==='admin')});
+ var me=currentUser&&currentUser.id;
+ rows.forEach(function(x,i){
+  var tr=document.createElement('tr');
+  admCell(tr,i+1);admCell(tr,x.phone||'—').dir='ltr';admCell(tr,admNum(x.coins));
+  var isA=x.role==='admin';
+  var rc=admCell(tr,isA?'👑 أدمن':'لاعب');if(isA){rc.style.color='#8e5cf7';rc.style.fontWeight='800'}
+  var td=document.createElement('td');
+  if(x.user_id&&x.user_id===me){td.textContent='— (حسابك)'}
+  else if(!x.user_id){td.textContent='—'}
+  else{
+   var b=document.createElement('button');b.type='button';b.className='adm-ban '+(isA?'ban':'unban');
+   b.textContent=isA?'إلغاء الأدمن':'تعيين أدمن';
+   b.addEventListener('click',function(){sysAdmToggle(x,b)});td.appendChild(b);
+  }
+  tr.appendChild(td);body.appendChild(tr);
+ });
+ if(!rows.length)body.innerHTML='<tr><td colspan="5">لا يوجد نتائج</td></tr>';
+}
+async function sysAdmLoad(){
+ var body=$('#sys-adm-body');if(body)body.innerHTML='<tr><td colspan="5">جارٍ التحميل…</td></tr>';
+ sysMsg('sys-adm-msg','');
+ try{
+  var r=await getClient().rpc('admin_list_players');if(r.error)throw r.error;
+  sysAdmData=r.data||[];sysAdmRender();
+ }catch(e){if(body)body.innerHTML='<tr><td colspan="5">تعذر التحميل</td></tr>';sysMsg('sys-adm-msg','تعذر تحميل اللاعبين: '+(e.message||''))}
+}
+async function sysAdmToggle(x,btn){
+ var make=x.role!=='admin',ph=x.phone||'الحساب';
+ var ok=await sysConfirm({danger:!make,
+  title:make?'👑 تعيين أدمن':'إلغاء صلاحية الأدمن',
+  lines:make?['«'+ph+'» هيبقى أدمن وتظهر له لوحة الإدارة بكل صلاحياتها: إضافة نقاط، حذف اللاعبين، غلق الموقع، تعيين وإلغاء الأدمن…','متأكد إنك عايز تدّيه الصلاحية دي؟']
+            :['«'+ph+'» هيرجع لاعب عادي وتختفي عنه لوحة الإدارة.','هتأكد؟'],
+  ok:make?'نعم، عيّنه أدمن':'نعم، ارجّعه لاعب',cancel:'إلغاء'});
+ if(!ok)return;
+ btn.disabled=true;
+ try{
+  var r=await getClient().rpc('admin_set_role',{p_user:x.user_id,p_make_admin:make});if(r.error)throw r.error;
+  x.role=r.data||(make?'admin':'player');sysAdmRender();
+  sysMsg('sys-adm-msg',make?'تم تعيين '+ph+' أدمن ✔':'تم إرجاع '+ph+' لاعب عادي ✔',true);
+ }catch(e){btn.disabled=false;sysMsg('sys-adm-msg','تعذر تغيير الصلاحية: '+(e.message||'خطأ')+' (هل شغّلت ملف 13_admin_roles.sql؟)')}
+}
+(function(){
+ var ba=$('#sys-btn-adm');if(ba)ba.addEventListener('click',function(){sysShowCard('adm');var q=$('#sys-adm-q');if(q)q.value='';sysAdmLoad()});
+ var rf=$('#sys-adm-refresh');if(rf)rf.addEventListener('click',sysAdmLoad);
+ var q=$('#sys-adm-q');if(q)q.addEventListener('input',sysAdmRender);
+})();
+
+/* ----- حذف حساب لاعب ----- */
+async function admDelete(x,btn){
+ var ph=x.phone||'اللاعب';
+ var ok=await sysConfirm({danger:true,title:'⚠ تحذير أخير قبل الحذف',
+  lines:['هتحذف حساب «'+ph+'» نهائياً من قاعدة البيانات.','رصيده الحالي ('+admNum(x.coins)+' نقطة) وكل بياناته (طلبات الإيداع والسحب، سجل اللعب، كلمة المرور…) هتتمسح معاه.','العملية دي مفيهاش رجوع ومينفعش تتسترجع.','هل أنت متأكد إنك عايز تحذف الحساب؟'],
+  ok:'نعم، احذف الحساب نهائياً',cancel:'لا، إلغاء'});
+ if(!ok)return;
+ btn.disabled=true;
+ try{
+  var r=await getClient().rpc('admin_delete_player',{p_user:x.user_id});
+  if(r.error)throw r.error;
+  admPlayersData=admPlayersData.filter(function(z){return z!==x});renderPlayers();
+  adminStatus('تم حذف حساب '+ph+' نهائياً من قاعدة البيانات.');
+  try{loadKpis()}catch(e){}
+ }catch(e){
+  btn.disabled=false;
+  adminStatus('تعذر حذف الحساب: '+(e.message||'خطأ'));
+  window.alert('تعذر حذف الحساب: '+(e.message||'خطأ')+'\n(هل شغّلت ملف 12_system_control.sql؟)');
+ }
+}
+
+/* ----- شاشة غلق الموقع + فتحها بالضغط على الأيقونة 10 مرات ----- */
+var lockUi=null,lockTaps=0,lockTapT=null,gatePw='',gateFails=0,gateBlockUntil=0;
+function lkMsg(id,t,ok){var e=$('#'+id);if(!e)return;e.textContent=t||'';e.className='wmsg'+(t?(ok?' ok':' err'):'')}
+function lkReset(){
+ lockTaps=0;clearTimeout(lockTapT);gatePw='';
+ var g=$('#sl-gate'),c=$('#sl-ctl'),m=$('#sl-main'),pw=$('#sl-pw');
+ if(g)g.hidden=true;if(c)c.hidden=true;if(m)m.hidden=false;if(pw)pw.value='';
+ lkMsg('sl-msg','');lkMsg('sl-msg2','');
+}
+function buildLockUi(){
+ if(lockUi)return lockUi;
+ var o=document.createElement('div');o.id='site-lock';o.hidden=true;o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');
+ o.innerHTML='<div class="sl-card">'+
+  '<button type="button" class="sl-logo" id="sl-logo" aria-label="King Cash"><span>👑</span>King Cash</button>'+
+  '<div id="sl-main"><div class="sl-ic">🔒</div><h2>الموقع مغلق من قبل الإدارة</h2><p id="sl-extra"></p></div>'+
+  '<div id="sl-gate" hidden><h3>🔑 دخول الإدارة</h3><label for="sl-pw">كلمة السر</label>'+
+  '<input id="sl-pw" name="site-gate-pw" type="password" dir="ltr" autocomplete="off">'+
+  '<div class="sl-row"><button id="sl-enter" type="button">دخول</button><button id="sl-cancel" type="button" class="sl-sec">رجوع</button></div>'+
+  '<p id="sl-msg" class="wmsg" role="status"></p></div>'+
+  '<div id="sl-ctl" hidden><h3>التحكم في الموقع</h3><p>الموقع حالياً: <b>مغلق 🔴</b></p><p>اختار تفتح الموقع للاعبين أو تسيبه مغلق.</p>'+
+  '<div class="sl-row"><button id="sl-open" type="button">🔓 فتح الموقع</button><button id="sl-keep" type="button" class="sl-sec">🔒 تركه مغلقاً</button></div>'+
+  '<p id="sl-msg2" class="wmsg" role="status"></p></div></div>';
+ document.body.appendChild(o);lockUi=o;
+ $('#sl-logo').addEventListener('click',function(){
+  lockTaps++;clearTimeout(lockTapT);lockTapT=setTimeout(function(){lockTaps=0},3000);
+  if(lockTaps>=10){
+   lockTaps=0;clearTimeout(lockTapT);
+   $('#sl-main').hidden=true;$('#sl-ctl').hidden=true;$('#sl-gate').hidden=false;
+   var pw=$('#sl-pw');pw.value='';lkMsg('sl-msg','');setTimeout(function(){pw.focus()},50);
+  }
+ });
+ $('#sl-cancel').addEventListener('click',lkReset);
+ $('#sl-keep').addEventListener('click',lkReset);
+ $('#sl-pw').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();gateEnter()}});
+ $('#sl-enter').addEventListener('click',gateEnter);
+ $('#sl-open').addEventListener('click',gateOpen);
+ return o;
+}
+async function gateEnter(){
+ var left=gateBlockUntil-Date.now();
+ if(left>0){lkMsg('sl-msg','محاولات كتير غلط. استنى '+Math.ceil(left/1000)+' ثانية وحاول تاني.');return}
+ var pw=$('#sl-pw').value;if(!pw){lkMsg('sl-msg','اكتب كلمة السر');return}
+ var b=$('#sl-enter');b.disabled=true;lkMsg('sl-msg','جارٍ التحقق…',true);
+ try{
+  var r=await getClient().rpc('site_unlock_verify',{p_password:pw});if(r.error)throw r.error;
+  if(r.data===true){
+   gatePw=pw;gateFails=0;$('#sl-pw').value='';lkMsg('sl-msg','');
+   $('#sl-gate').hidden=true;$('#sl-ctl').hidden=false;lkMsg('sl-msg2','');
+  }else{
+   gateFails++;
+   if(gateFails>=5){gateFails=0;gateBlockUntil=Date.now()+60000;lkMsg('sl-msg','محاولات كتير غلط. استنى دقيقة وحاول تاني.')}
+   else lkMsg('sl-msg','كلمة السر غير صحيحة');
+  }
+ }catch(e){lkMsg('sl-msg','تعذر التحقق: '+((e&&e.message)||'تأكد من الاتصال بالإنترنت'))}
+ finally{b.disabled=false}
+}
+async function gateOpen(){
+ var b=$('#sl-open');b.disabled=true;lkMsg('sl-msg2','جارٍ فتح الموقع…',true);
+ try{
+  var r=await getClient().rpc('site_unlock',{p_password:gatePw,p_open:true});if(r.error)throw r.error;
+  gatePw='';setLock(false,'');
+  if(sysInfo){sysInfo.locked=false;try{sysRender()}catch(e){}}
+ }catch(e){lkMsg('sl-msg2','تعذر فتح الموقع: '+((e&&e.message)||'خطأ'))}
+ finally{b.disabled=false}
+}
+function setLock(on,extra){
+ var o=buildLockUi();
+ if(on){
+  var ex=$('#sl-extra');if(ex)ex.textContent=extra||'';
+  if(o.hidden){lkReset();o.hidden=false}
+  document.documentElement.classList.add('site-locked');
+ }else{
+  o.hidden=true;lkReset();document.documentElement.classList.remove('site-locked');
+ }
+}
+async function checkSiteLock(){
+ try{
+  var r=await getClient().rpc('site_status');
+  if(r.error||!r.data)return;
+  setLock(!!r.data.locked,r.data.message||'');
+ }catch(e){}
+}
+checkSiteLock();setInterval(checkSiteLock,20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkSiteLock()});
 
 window.gzAfterIntro=async function(){
  var s=await restoreSession();
