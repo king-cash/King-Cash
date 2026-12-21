@@ -12592,6 +12592,9 @@ body>header .brand{display:block!important;white-space:nowrap;direction:ltr;font
 #acc.on aside>:nth-child(n+4){transition-delay:.28s}
 #acc #acc-x{position:sticky;top:0;z-index:2;align-self:flex-end;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;background:var(--bg);opacity:1;translate:none}
 @media(prefers-reduced-motion:reduce){#acc,#acc aside,#acc aside>*{transition:none!important}}
+/* خانة الرصيد أكبر من غير ما الهيدر يطول: الهامش السالب بيستغل الفراغ فوق وتحت */
+body>header #profile-coins{flex:1 1 0!important;min-width:max-content!important;max-width:210px;height:50px!important;margin-block:-5px!important;font-size:clamp(18px,5.6vw,25px)!important;font-weight:900;border:2px solid #e9b93a!important;border-radius:14px;gap:5px}
+@media(max-width:430px){body>header{gap:5px!important;padding-inline:8px!important}body>header .brand{font-size:4.5vw!important}body>header #profile-coins{font-size:4.8vw!important;padding:0 4px!important}body>header #wallet-open,body>header #acc-open{padding:0 7px!important;font-size:3.3vw!important}}
 </style>
 </body>
 </html>
