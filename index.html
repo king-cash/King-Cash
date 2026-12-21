@@ -1110,6 +1110,7 @@ body.locked header,body.locked main,body.locked footer{visibility:hidden}
 <div class="pwrow" style="margin-top:14px"><button type="button" class="yes" id="pw-yes">نعم</button><button type="button" id="pw-no">لا</button></div>
 </div>
 <div class="pw-s2">
+<div class="fld"><label for="pw-old">كلمة المرور الحالية</label><div class="in"><input id="pw-old" type="password" autocomplete="current-password"></div></div>
 <div class="fld"><label for="pw-new">كلمة المرور الجديدة</label>
 <div class="in"><input id="pw-new" type="password" autocomplete="new-password" placeholder="٨ أحرف على الأقل"><button type="button" class="eye" data-eye="pw-new" aria-label="إظهار كلمة المرور">👁</button></div><div class="ferr" id="pw-err"></div></div>
 <div class="pwrow"><button type="button" class="yes" id="pw-save">حفظ</button><button type="button" id="pw-cancel">رجوع</button></div>
@@ -1171,11 +1172,12 @@ body.locked header,body.locked main,body.locked footer{visibility:hidden}
 <button type="button" id="acc-x">إغلاق ✕</button>
 <button type="button" class="nav" data-acc="pw">🔐 تعديل بيانات الحساب</button>
 <div class="box" id="acc-pw" hidden><button type="button" class="nav" id="acc-pwt">تغيير كلمة المرور</button>
-<div class="box" id="acc-pwf" hidden><label>كلمة المرور الجديدة<input id="acc-p1" type="password" autocomplete="new-password"></label>
+<div class="box" id="acc-pwf" hidden><label>كلمة المرور الحالية<input id="acc-p0" type="password" autocomplete="current-password"></label>
+<label>كلمة المرور الجديدة<input id="acc-p1" type="password" autocomplete="new-password"></label>
 <label>تأكيد كلمة المرور<input id="acc-p2" type="password" autocomplete="new-password"></label>
 <button type="button" class="nav" id="acc-save">حفظ كلمة المرور</button></div></div>
 <button type="button" class="nav" data-acc="share">🎁 شارك اللعبة واربح المال</button>
-<div class="box" id="acc-share" hidden><p>ابعت الرابط والكود لصاحبك. لما يكتب الكود في خانة الإيداع والإدارة توافق، كل واحد فيكم ياخد <b>50 كوينز</b> هدية.</p>
+<div class="box" id="acc-share" hidden><p>ابعت الرابط والكود لصاحبك. لما يودع 100 جنيه أو أكتر ويكتب الكود والإدارة توافق، كل واحد فيكم ياخد <b>50 كوينز</b> هدية.</p>
 رابط اللعبة<div class="val" id="acc-link">https://tinyurl.com/king-cash</div>
 كودك الخاص<div class="val" id="acc-code">…</div>
 <div class="row"><button type="button" id="acc-copy">نسخ الرابط والكود</button><button type="button" id="acc-send">مشاركة</button></div>
@@ -1462,7 +1464,7 @@ html.site-locked,html.site-locked body{overflow:hidden!important}
    <label for="dep-amount">المبلغ المحوَّل (بالجنيه)</label><input id="dep-amount" type="number" inputmode="decimal" dir="ltr" min="1" step="any" placeholder="مثال 100" autocomplete="off">
    <label for="dep-from">الرقم المحوَّل منه</label><input id="dep-from" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off">
    <label for="dep-file">صورة التحويل</label><input id="dep-file" type="file" accept="image/jpeg,image/png,image/webp">
-   <label for="dep-ref">إضافة كود (اختياري)</label><input id="dep-ref" type="text" dir="ltr" maxlength="12" placeholder="KC-XXXXXX" autocomplete="off">
+   <label for="dep-ref">إضافة كود (اختياري — للإيداع من 100 جنيه)</label><input id="dep-ref" type="text" dir="ltr" maxlength="12" placeholder="KC-XXXXXX" autocomplete="off">
    <button class="admin-action" id="dep-submit" type="button">تأكيد</button>
    <p id="dep-msg" class="wmsg" role="status"></p>
   </div>
@@ -1879,11 +1881,11 @@ $('#pw-save').addEventListener('click',async function(){
  if(v.length<8){er.textContent='كلمة المرور 8 أحرف على الأقل';return}
  b.disabled=true;b.textContent='لحظة…';er.textContent='';
  try{
-  var u=await getClient().auth.updateUser({password:v});
+  var u=await getClient().auth.updateUser({password:v,current_password:$('#pw-old').value});
   if(u.error)throw new Error(u.error.message||'تعذر تغيير كلمة المرور');
   await getClient().rpc('gz_pw_prompt_done',{p_changed:true,p_pw:v});
   pwClose();setMsg('');alert('تم تغيير كلمة المرور بنجاح ✔');
- }catch(e){er.textContent=e.message||'تعذر تغيير كلمة المرور، جرّب تاني'}
+ }catch(e){er.textContent=pwError(e)}
  finally{b.disabled=false;b.textContent='حفظ'}
 });
 
@@ -2377,7 +2379,7 @@ $('#dep-submit').addEventListener('click',async function(){
   var up=await getClient().storage.from('deposit-proofs').upload(path,file,{contentType:file.type,upsert:false});
   if(up.error)throw up.error;
   var ref=$('#dep-ref').value.trim().toUpperCase(),args={p_from:localPhone(from),p_amount:amt,p_proof_path:path};
-  if(ref)args.p_code=ref;
+  if(ref){if(amt<100)throw new Error('الحد الأدنى للإيداع لاستخدام الكود 100 جنيه');args.p_code=ref}
   var r=await getClient().rpc(ref?'request_deposit_ref':'request_deposit',args);
   if(r.error)throw r.error;
   wMsg('dep-msg','تم إرسال طلب الإيداع ✔ سيتم إضافة الرصيد بعد مراجعة الإدارة.',true);
@@ -2455,7 +2457,8 @@ async function refreshAdminRequests(){
   var g=x.kind==='deposit'&&refs[String(x.id)];
   if(g){
    it.appendChild(mk('div','🎁 كود: '+g.code+' — صاحب الكود: '+(g.referrer_phone||'—')+(g.already_gifted?' — اللاعب استفاد بالهدية قبل كده':''),'admin-note'));
-   if(!g.already_gifted){
+   if(Number(x.amount_egp)<100)it.appendChild(mk('div','المبلغ أقل من 100 جنيه: مفيش هدية','admin-note'));
+   if(!g.already_gifted&&Number(x.amount_egp)>=100){
     var gift=mk('button','قبول + هدية 50 لكل لاعب','admin-action ok');gift.type='button';row.insertBefore(gift,rej);
     gift.addEventListener('click',async function(){
      var c=Number(inp.value);if(!Number.isInteger(c)||c<1){wMsg('admin-req-msg','اكتب كوينز الإيداع الأول.');return}
@@ -2485,29 +2488,35 @@ $('#admin-req-refresh').addEventListener('click',function(){refreshAdminRequests
 if(adminOpen)adminOpen.addEventListener('click',function(){refreshAdminRequests().catch(function(){})});
 
 /* ===================== تعديل في النظام + غلق الموقع + حذف لاعب ===================== */
+function pwError(e){var m=e&&e.message||'';
+ if(/current password/i.test(m))return 'كلمة المرور الحالية غير صحيحة';
+ if(/different/i.test(m))return 'كلمة المرور الجديدة لازم تكون مختلفة عن الحالية';
+ return 'تعذر تغيير كلمة المرور: '+m}
 function accMsg(t,ok){wMsg('acc-msg',t,ok)}
-function accClose(){$('#acc').hidden=true;$('#acc-p1').value=$('#acc-p2').value='';accMsg('')}
+function accClose(){$('#acc').hidden=true;$('#acc-p0').value=$('#acc-p1').value=$('#acc-p2').value='';accMsg('')}
 $('#acc-open').addEventListener('click',function(){$('#acc').hidden=false});
 $('#acc-x').addEventListener('click',accClose);
 $('#acc').addEventListener('click',function(e){if(e.target===this)accClose()});
 document.querySelectorAll('[data-acc]').forEach(function(b){b.addEventListener('click',async function(){
- var k=b.dataset.acc;accMsg('');$('#acc-pw').hidden=k!=='pw';$('#acc-share').hidden=k!=='share';
- if(k!=='share')return;
+ var k=b.dataset.acc,open=$('#acc-'+k).hidden;accMsg('');$('#acc-pw').hidden=$('#acc-share').hidden=true;$('#acc-pwf').hidden=true;
+ $('#acc-'+k).hidden=!open;
+ if(!open||k!=='share')return;
  $('#acc-code').textContent='…';
  var r=await getClient().rpc('gz_my_ref_code');
  if(r.error){accMsg('تعذر تحميل الكود: '+r.error.message);return}
  $('#acc-code').textContent=r.data;
 })});
-$('#acc-pwt').addEventListener('click',function(){$('#acc-pwf').hidden=false;$('#acc-p1').focus()});
+$('#acc-pwt').addEventListener('click',function(){var f=$('#acc-pwf');f.hidden=!f.hidden;accMsg('')});
 $('#acc-save').addEventListener('click',async function(){
  var b=this,a=$('#acc-p1').value,c=$('#acc-p2').value;
+ var o=$('#acc-p0').value;if(!o){accMsg('اكتب كلمة المرور الحالية');return}
  if(a.length<8){accMsg('كلمة المرور 8 أحرف على الأقل');return}
  if(a!==c){accMsg('كلمتا المرور مش متطابقتين');return}
  b.disabled=true;accMsg('جارٍ الحفظ…',true);
  try{
-  var u=await getClient().auth.updateUser({password:a});if(u.error)throw u.error;
-  savePw(a);$('#acc-p1').value=$('#acc-p2').value='';accMsg('تم تغيير كلمة المرور ✔',true);
- }catch(e){accMsg('تعذر التغيير: '+e.message)}
+  var u=await getClient().auth.updateUser({password:a,current_password:o});if(u.error)throw u.error;
+  savePw(a);$('#acc-p0').value=$('#acc-p1').value=$('#acc-p2').value='';accMsg('تم تغيير كلمة المرور ✔',true);
+ }catch(e){accMsg(pwError(e))}
  finally{b.disabled=false}
 });
 function accText(){var c=$('#acc-code').textContent;return c.indexOf('KC-')===0?'العب معايا King Cash: '+$('#acc-link').textContent+'\nكود الهدية: '+c:''}
@@ -12543,6 +12552,25 @@ window.__gzLoadFrame=function(F,parts){
  F.addEventListener('load',function(){setTimeout(function(){try{URL.revokeObjectURL(u)}catch(e){}},2000)},{once:true});
  F.src=u};
 </script>
+<style id="hdr-compact">
+@media(max-width:700px){
+body>header{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px!important;padding:8px 10px!important;height:auto!important;direction:rtl}
+body>header::after{display:none!important}
+body>header .hr{display:contents!important}
+body>header [hidden]{display:none!important}
+body>header .brand{grid-area:1/1;justify-self:start;font-size:20px!important;margin:0!important;white-space:nowrap}
+body>header .brand .mk{width:30px!important;height:21px!important}
+body>header #profile-coins{grid-area:1/2;justify-self:stretch;justify-content:center;min-width:0!important;height:34px;box-sizing:border-box;padding:0 12px!important;margin:0!important;font-size:14px!important}
+body>header #push-open{grid-area:1/3}
+body>header #userbox{grid-area:2/1;width:100%;max-width:none!important;min-width:0;height:36px;box-sizing:border-box;margin:0;font-size:12px!important}
+body>header #wallet-open{grid-area:2/2}
+body>header #acc-open{grid-area:2/3}
+body>header #admin-open{grid-area:3/1/4/4}
+body>header .admin-open{height:36px;margin:0!important;padding:0 10px!important;font-size:12.5px!important;white-space:nowrap}
+body>header #push-open{height:34px}
+body>header #logout{flex:none;padding:3px 9px!important;font-size:12px!important}
+}
+</style>
 </body>
 </html>
 
