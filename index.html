@@ -1157,10 +1157,36 @@ body.locked header,body.locked main,body.locked footer{visibility:hidden}
 </div>
 </section>
 
+<style>
+#acc-open{order:6}
+#acc{position:fixed;inset:0;z-index:65;background:rgba(10,6,30,.55)}#acc[hidden],#acc [hidden]{display:none!important}
+#acc aside{position:absolute;top:0;bottom:0;right:0;width:min(340px,100%);overflow:auto;background:var(--bg);color:var(--ink);padding:calc(18px + env(safe-area-inset-top,0px)) 18px 24px;box-sizing:border-box;direction:rtl}
+#acc button{font:inherit;font-weight:800;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:12px}
+#acc .nav{display:block;width:100%;text-align:right;margin-top:10px}
+#acc input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;direction:ltr}
+#acc .box{margin-top:14px}#acc .val{direction:ltr;text-align:center;font-weight:800;padding:12px;margin:6px 0;border:2px dashed var(--violet);border-radius:12px;word-break:break-all}
+#acc .row{display:flex;gap:8px}#acc .row button{flex:1}
+</style>
+<div id="acc" hidden><aside role="dialog" aria-modal="true" aria-label="حسابي">
+<button type="button" id="acc-x">إغلاق ✕</button>
+<button type="button" class="nav" data-acc="pw">🔐 تعديل بيانات الحساب</button>
+<div class="box" id="acc-pw" hidden><button type="button" class="nav" id="acc-pwt">تغيير كلمة المرور</button>
+<div class="box" id="acc-pwf" hidden><label>كلمة المرور الجديدة<input id="acc-p1" type="password" autocomplete="new-password"></label>
+<label>تأكيد كلمة المرور<input id="acc-p2" type="password" autocomplete="new-password"></label>
+<button type="button" class="nav" id="acc-save">حفظ كلمة المرور</button></div></div>
+<button type="button" class="nav" data-acc="share">🎁 شارك اللعبة واربح المال</button>
+<div class="box" id="acc-share" hidden><p>ابعت الرابط والكود لصاحبك. لما يكتب الكود في خانة الإيداع والإدارة توافق، كل واحد فيكم ياخد <b>50 كوينز</b> هدية.</p>
+رابط اللعبة<div class="val" id="acc-link">https://tinyurl.com/king-cash</div>
+كودك الخاص<div class="val" id="acc-code">…</div>
+<div class="row"><button type="button" id="acc-copy">نسخ الرابط والكود</button><button type="button" id="acc-send">مشاركة</button></div>
+<p><small>الهدية مرة واحدة لكل لاعب جديد، ومينفعش تستخدم كودك.</small></p></div>
+<p class="wmsg" id="acc-msg" role="status"></p>
+</aside></div>
+
 <!-- Site -->
 <header>
 <div class="brand">King Cash</div>
-<div class="hr"><button class="admin-open" id="admin-open" type="button" hidden>لوحة الإدارة</button><div class="userbox" id="userbox" hidden><span id="uname"></span><button id="logout" type="button">خروج</button></div><button class="admin-open" id="wallet-open" type="button" hidden>المحفظة</button><button class="admin-open" id="push-open" type="button" hidden>🔔 الإشعارات</button><div class="coins" id="profile-coins" aria-label="رصيدك من العملات">0</div></div>
+<div class="hr"><button class="admin-open" id="admin-open" type="button" hidden>لوحة الإدارة</button><div class="userbox" id="userbox" hidden><span id="uname"></span><button id="logout" type="button">خروج</button></div><button class="admin-open" id="acc-open" type="button" hidden>☰ حسابي</button><button class="admin-open" id="wallet-open" type="button" hidden>المحفظة</button><button class="admin-open" id="push-open" type="button" hidden>🔔 الإشعارات</button><div class="coins" id="profile-coins" aria-label="رصيدك من العملات">0</div></div>
 </header>
 
 <main class="wrap">
@@ -1236,6 +1262,36 @@ body.locked header,body.locked main,body.locked footer{visibility:hidden}
 #site-lock .wmsg{min-height:22px}
 #site-lock .wmsg.ok{color:#5df2b0}#site-lock .wmsg.err{color:#ff8a94}
 html.site-locked,html.site-locked body{overflow:hidden!important}
+
+#admin-panel .ord-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+#admin-panel .ord-state{font-weight:800;font-size:14px;color:#12a36b}
+#admin-panel .ord-state.dirty{color:#f59e0b}
+#admin-panel .ord-list{display:flex;flex-direction:column;gap:8px;position:relative}
+#admin-panel .ord-item{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:var(--bg);border:1px solid var(--line);position:relative;transition:box-shadow .15s,border-color .15s,background .3s}
+#admin-panel .ord-item.moved{border-color:#14b8a6;background:rgba(20,184,166,.08)}
+#admin-panel .ord-item.flash{animation:ordflash .7s ease}
+@keyframes ordflash{0%{box-shadow:0 0 0 3px rgba(20,184,166,.7)}100%{box-shadow:0 0 0 0 rgba(20,184,166,0)}}
+#admin-panel .ord-item.drag{z-index:5;box-shadow:0 12px 32px rgba(0,0,0,.35);border-color:#8e5cf7;background:var(--panel);transition:none;cursor:grabbing}
+#admin-panel .ord-list.dragging{user-select:none;-webkit-user-select:none}
+#admin-panel .ord-grip{flex:0 0 auto;width:36px;height:44px;border-radius:10px;border:0;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center}
+#admin-panel .ord-grip:hover,#admin-panel .ord-grip:focus-visible{background:var(--line);color:var(--ink)}
+#admin-panel .ord-pos{flex:0 0 auto;width:52px;height:38px;padding:0 4px;text-align:center;font-weight:800;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-family:inherit;-moz-appearance:textfield;margin:0}
+#admin-panel .ord-pos::-webkit-outer-spin-button,#admin-panel .ord-pos::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#admin-panel .ord-th{flex:0 0 auto;width:46px;height:46px;border-radius:12px;background-size:cover;background-position:center;border:1px solid var(--line)}
+#admin-panel .ord-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+#admin-panel .ord-tx b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#admin-panel .ord-tx small{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#admin-panel .ord-was{align-self:flex-start;font-size:11px;font-weight:800;color:#0f766e;background:rgba(20,184,166,.16);border-radius:999px;padding:1px 8px}
+#admin-panel .ord-btns{flex:0 0 auto;display:flex;gap:4px}
+#admin-panel .ord-btns button{width:34px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation;padding:0}
+#admin-panel .ord-btns button:hover:not(:disabled){background:#14b8a6;border-color:#14b8a6;color:#fff}
+#admin-panel .ord-btns button:disabled{opacity:.3;cursor:default}
+#admin-panel .ord-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;bottom:0;z-index:6;background:var(--panel);padding:12px 0 4px;margin-top:12px;border-top:1px solid var(--line)}
+#admin-panel .ord-actions .admin-action{flex:1 1 150px;margin:0}
+#admin-panel .ord-actions .admin-action:disabled{opacity:.45;cursor:default}
+#admin-panel .ord-sec{flex:1 1 120px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation}
+#admin-panel .ord-sec:disabled{opacity:.45;cursor:default}
+@media(max-width:520px){#admin-panel .ord-th{width:38px;height:38px}#admin-panel .ord-btns button{width:30px}#admin-panel .ord-btns .ord-ext{display:none}#admin-panel .ord-grip{width:30px}}
 </style>
 <section id="admin-panel" aria-label="لوحة الإدارة">
  <div class="admin-wrap">
@@ -1251,7 +1307,7 @@ html.site-locked,html.site-locked body{overflow:hidden!important}
    <button class="adm-tile t7" type="button" data-sec="support"><span class="ic">🎧</span><b>استفسار العملاء</b><small>رسائل اللاعبين من كل الأرقام والرد عليها</small><span class="bd" id="bd-support"></span></button>
    <button class="adm-tile t8" type="button" data-sec="pwreq"><span class="ic">🔑</span><b>طلبات كلمة المرور</b><small>اللاعبون اللي نسوا الباسورد: ابعتها واتساب وامسح الطلب</small><span class="bd" id="bd-pw" style="background:#25d366"></span></button>
    <button class="adm-tile t9" type="button" data-sec="push"><span class="ic">🔔</span><b>الإشعارات</b><small>إرسال إشعار بلعبة جديدة أو تحديث لكل اللاعبين</small></button>
-   <button class="adm-tile t10" type="button" data-sec="system" style="border-top:4px solid #0ea5e9"><span class="ic">⚙️</span><b>تعديل في النظام</b><small>رقم الإيداع · غلق الموقع بالكامل · كلمة سر الفتح</small></button>
+   <button class="adm-tile t10" type="button" data-sec="system" style="border-top:4px solid #0ea5e9"><span class="ic">⚙️</span><b>تعديل في النظام</b><small>رقم الإيداع · غلق الموقع بالكامل · كلمة سر الفتح · ترتيب الألعاب</small></button>
   </div>
   <div class="adm-sec" id="sec-system" hidden>
   <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
@@ -1259,6 +1315,7 @@ html.site-locked,html.site-locked body{overflow:hidden!important}
    <button class="adm-tile" id="sys-btn-dep" type="button" style="border-top:4px solid #0ea5e9"><span class="ic">📱</span><b>تعديل رقم الإيداع</b><small>رقم المحفظة اللي بيظهر للاعبين في صفحة إيداع الرصيد</small></button>
    <button class="adm-tile" id="sys-btn-lock" type="button" style="border-top:4px solid #e63946"><span class="ic">🔒</span><b>غلق الموقع بالكامل</b><small>رسالة «الموقع مغلق من قبل الإدارة» لكل اللاعبين</small></button>
    <button class="adm-tile" id="sys-btn-adm" type="button" style="border-top:4px solid #8e5cf7"><span class="ic">👑</span><b>تحكم في الأدمن</b><small>تعيين أدمن أو إرجاعه لاعب عادي من قائمة أرقام اللاعبين</small></button>
+   <button class="adm-tile" id="sys-btn-order" type="button" style="border-top:4px solid #14b8a6"><span class="ic">🎮</span><b>ترتيب الألعاب</b><small>اسحب الألعاب وغيّر ترتيب ظهورها في الصفحة الرئيسية لكل اللاعبين</small></button>
   </div>
   <div class="admin-card" id="sys-dep" hidden>
    <h3>تعديل رقم محفظة الإيداع</h3>
@@ -1275,7 +1332,19 @@ html.site-locked,html.site-locked body{overflow:hidden!important}
    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>#</th><th>رقم الهاتف</th><th>النقاط</th><th>الصلاحية</th><th>إجراء</th></tr></thead><tbody id="sys-adm-body"><tr><td colspan="5">جارٍ التحميل…</td></tr></tbody></table></div>
    <p id="sys-adm-msg" class="wmsg" role="status"></p>
   </div>
-  <div class="admin-card" id="sys-lock" hidden>
+  <div class="admin-card" id="sys-order" hidden>
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h3>ترتيب الألعاب</h3><button class="admin-action" id="ord-refresh" type="button">تحديث</button></div>
+    <p class="admin-note">اسحب اللعبة من المقبض <b>⠿</b> وسيبها في مكانها الجديد، أو استخدم الأسهم، أو اكتب رقم المكان مباشرة. الألعاب اللي فوق هي أول اللي هيشوفه اللاعب. التغييرات ما بتظهر للاعبين غير بعد الضغط على <b>حفظ الترتيب</b>.</p>
+    <div class="ord-bar"><span class="ord-state" id="ord-state">…</span><span class="adm-chip" id="ord-count">—</span></div>
+    <div class="ord-list" id="ord-list" aria-label="قائمة ترتيب الألعاب"></div>
+    <div class="ord-actions">
+     <button class="admin-action" id="ord-save" type="button" disabled>حفظ الترتيب</button>
+     <button class="ord-sec" id="ord-undo" type="button" disabled>↺ تراجع عن التغييرات</button>
+     <button class="ord-sec" id="ord-def" type="button">الترتيب الأصلي</button>
+    </div>
+    <p id="ord-msg" class="wmsg" role="status"></p>
+   </div>
+   <div class="admin-card" id="sys-lock" hidden>
    <h3>غلق الموقع بالكامل</h3>
    <p class="sys-state" id="sys-lock-state">…</p>
    <p class="admin-note">لما تقفل الموقع بتظهر لكل اللاعبين شاشة مكتوب فيها «الموقع مغلق من قبل الإدارة». الطريقة الوحيدة لفتحه: الضغط على أيقونة الموقع <b>10 مرات</b> في شاشة الغلق، وإدخال كلمة السر، وبعدها تختار فتح الموقع أو تسيبه مغلق.</p>
@@ -1393,6 +1462,7 @@ html.site-locked,html.site-locked body{overflow:hidden!important}
    <label for="dep-amount">المبلغ المحوَّل (بالجنيه)</label><input id="dep-amount" type="number" inputmode="decimal" dir="ltr" min="1" step="any" placeholder="مثال 100" autocomplete="off">
    <label for="dep-from">الرقم المحوَّل منه</label><input id="dep-from" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off">
    <label for="dep-file">صورة التحويل</label><input id="dep-file" type="file" accept="image/jpeg,image/png,image/webp">
+   <label for="dep-ref">إضافة كود (اختياري)</label><input id="dep-ref" type="text" dir="ltr" maxlength="12" placeholder="KC-XXXXXX" autocomplete="off">
    <button class="admin-action" id="dep-submit" type="button">تأكيد</button>
    <p id="dep-msg" class="wmsg" role="status"></p>
   </div>
@@ -1952,7 +2022,7 @@ $('#pn-send').addEventListener('click',async function(){
  finally{b.disabled=false}
 });
 function showUser(u){
- $('#uname').textContent=u&&u.username||'';$('#userbox').hidden=!u;var wo=$('#wallet-open');if(wo)wo.hidden=!u;
+ $('#uname').textContent=u&&u.username||'';$('#userbox').hidden=!u;var wo=$('#wallet-open');if(wo)wo.hidden=!u;$('#acc-open').hidden=!u;if(!u)accClose();
  if(u){$('#logout').textContent='خروج';setTimeout(checkPwPrompt,700);pushLater()}pushUI();
 }
 function enterSite(u){
@@ -2306,10 +2376,12 @@ $('#dep-submit').addEventListener('click',async function(){
   var path=currentUser.id+'/'+Date.now()+'.'+PROOF_EXT[file.type];
   var up=await getClient().storage.from('deposit-proofs').upload(path,file,{contentType:file.type,upsert:false});
   if(up.error)throw up.error;
-  var r=await getClient().rpc('request_deposit',{p_from:localPhone(from),p_amount:amt,p_proof_path:path});
+  var ref=$('#dep-ref').value.trim().toUpperCase(),args={p_from:localPhone(from),p_amount:amt,p_proof_path:path};
+  if(ref)args.p_code=ref;
+  var r=await getClient().rpc(ref?'request_deposit_ref':'request_deposit',args);
   if(r.error)throw r.error;
   wMsg('dep-msg','تم إرسال طلب الإيداع ✔ سيتم إضافة الرصيد بعد مراجعة الإدارة.',true);
-  $('#dep-from').value='';$('#dep-amount').value='';$('#dep-file').value='';refreshMyRequests();
+  $('#dep-from').value='';$('#dep-amount').value='';$('#dep-file').value='';$('#dep-ref').value='';refreshMyRequests();
  }catch(e){wMsg('dep-msg','تعذر إرسال الطلب: '+(e.message||'خطأ غير معروف'))}
  finally{b.disabled=false}
 });
@@ -2347,7 +2419,9 @@ async function refreshAdminRequests(){
  var box=$('#admin-requests');box.textContent='جارٍ التحميل…';
  var r=await getClient().from('wallet_requests').select('*').eq('status','pending').order('created_at');
  if(r.error){box.textContent='تعذر تحميل الطلبات: '+r.error.message;return}
- box.textContent='';$('#admin-req-count').textContent=r.data.length?'('+r.data.length+')':'';
+ var rf=await getClient().rpc('admin_referral_info'),refs={};
+ (rf.data||[]).forEach(function(g){refs[g.request_id]=g});
+ box.textContent='';if(rf.error)wMsg('admin-req-msg','تعذر تحميل أكواد الهدايا (شغّل 16_referral.sql)');$('#admin-req-count').textContent=r.data.length?'('+r.data.length+')':'';
  if(!r.data.length){box.textContent='لا توجد طلبات معلّقة';return}
  r.data.forEach(function(x){
   var it=mk('div',null,'areq');
@@ -2377,7 +2451,24 @@ async function refreshAdminRequests(){
    inp=document.createElement('input');inp.type='number';inp.min='1';inp.step='1';inp.dir='ltr';inp.placeholder='الكوينز المضافة';
    row.appendChild(proofBtn);row.appendChild(inp);
   }
-  row.appendChild(approve);row.appendChild(rej);it.appendChild(row);
+  row.appendChild(approve);row.appendChild(rej);
+  var g=x.kind==='deposit'&&refs[String(x.id)];
+  if(g){
+   it.appendChild(mk('div','🎁 كود: '+g.code+' — صاحب الكود: '+(g.referrer_phone||'—')+(g.already_gifted?' — اللاعب استفاد بالهدية قبل كده':''),'admin-note'));
+   if(!g.already_gifted){
+    var gift=mk('button','قبول + هدية 50 لكل لاعب','admin-action ok');gift.type='button';row.insertBefore(gift,rej);
+    gift.addEventListener('click',async function(){
+     var c=Number(inp.value);if(!Number.isInteger(c)||c<1){wMsg('admin-req-msg','اكتب كوينز الإيداع الأول.');return}
+     if(!confirm('قبول الإيداع بـ '+c+' كوينز وإضافة 50 هدية لكل من اللاعبين؟'))return;
+     gift.disabled=approve.disabled=rej.disabled=true;
+     var a=await getClient().rpc('admin_approve_with_gift',{p_id:String(x.id),p_coins:c});
+     if(a.error){wMsg('admin-req-msg','تعذر التنفيذ: '+a.error.message);gift.disabled=approve.disabled=rej.disabled=false;return}
+     notifyRequest(x,c);await refreshAdminRequests();await refreshAdminPlayers();
+     wMsg('admin-req-msg','تم قبول الإيداع وإضافة الهدية ✔',true);
+    });
+   }
+  }
+  it.appendChild(row);
   approve.addEventListener('click',function(){
    var c=null;
    if(x.kind==='deposit'){c=Number(inp.value);if(!Number.isInteger(c)||c<1){wMsg('admin-req-msg','اكتب عدد الكوينز التي ستُضاف للاعب قبل القبول.');return}}
@@ -2394,6 +2485,36 @@ $('#admin-req-refresh').addEventListener('click',function(){refreshAdminRequests
 if(adminOpen)adminOpen.addEventListener('click',function(){refreshAdminRequests().catch(function(){})});
 
 /* ===================== تعديل في النظام + غلق الموقع + حذف لاعب ===================== */
+function accMsg(t,ok){wMsg('acc-msg',t,ok)}
+function accClose(){$('#acc').hidden=true;$('#acc-p1').value=$('#acc-p2').value='';accMsg('')}
+$('#acc-open').addEventListener('click',function(){$('#acc').hidden=false});
+$('#acc-x').addEventListener('click',accClose);
+$('#acc').addEventListener('click',function(e){if(e.target===this)accClose()});
+document.querySelectorAll('[data-acc]').forEach(function(b){b.addEventListener('click',async function(){
+ var k=b.dataset.acc;accMsg('');$('#acc-pw').hidden=k!=='pw';$('#acc-share').hidden=k!=='share';
+ if(k!=='share')return;
+ $('#acc-code').textContent='…';
+ var r=await getClient().rpc('gz_my_ref_code');
+ if(r.error){accMsg('تعذر تحميل الكود: '+r.error.message);return}
+ $('#acc-code').textContent=r.data;
+})});
+$('#acc-pwt').addEventListener('click',function(){$('#acc-pwf').hidden=false;$('#acc-p1').focus()});
+$('#acc-save').addEventListener('click',async function(){
+ var b=this,a=$('#acc-p1').value,c=$('#acc-p2').value;
+ if(a.length<8){accMsg('كلمة المرور 8 أحرف على الأقل');return}
+ if(a!==c){accMsg('كلمتا المرور مش متطابقتين');return}
+ b.disabled=true;accMsg('جارٍ الحفظ…',true);
+ try{
+  var u=await getClient().auth.updateUser({password:a});if(u.error)throw u.error;
+  savePw(a);$('#acc-p1').value=$('#acc-p2').value='';accMsg('تم تغيير كلمة المرور ✔',true);
+ }catch(e){accMsg('تعذر التغيير: '+e.message)}
+ finally{b.disabled=false}
+});
+function accText(){var c=$('#acc-code').textContent;return c.indexOf('KC-')===0?'العب معايا King Cash: '+$('#acc-link').textContent+'\nكود الهدية: '+c:''}
+function accCopy(){var s=accText();if(!s)return;navigator.clipboard.writeText(s).then(function(){accMsg('تم النسخ ✔',true)},function(){accMsg('انسخ الرابط والكود يدويًا')})}
+$('#acc-copy').addEventListener('click',accCopy);
+$('#acc-send').addEventListener('click',function(){var s=accText();if(!s)return;if(navigator.share)navigator.share({text:s}).catch(function(){});else accCopy()});
+
 function sysMsg(id,t,ok){var e=$('#'+id);if(!e)return;e.textContent=t||'';e.className='wmsg'+(t?(ok?' ok':' err'):'')}
 function sysDigits(v){return String(v||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)})}
 function sysConfirm(o){
@@ -2419,9 +2540,9 @@ function sysConfirm(o){
 /* ----- قسم تعديل في النظام ----- */
 var sysInfo=null;
 function sysShowCard(which){
- var d=$('#sys-dep'),l=$('#sys-lock'),a=$('#sys-adm'),bd=$('#sys-btn-dep'),bl=$('#sys-btn-lock'),ba=$('#sys-btn-adm');
- if(d)d.hidden=which!=='dep';if(l)l.hidden=which!=='lock';if(a)a.hidden=which!=='adm';
- if(bd)bd.classList.toggle('on',which==='dep');if(bl)bl.classList.toggle('on',which==='lock');if(ba)ba.classList.toggle('on',which==='adm');
+ var d=$('#sys-dep'),l=$('#sys-lock'),a=$('#sys-adm'),o=$('#sys-order'),bd=$('#sys-btn-dep'),bl=$('#sys-btn-lock'),ba=$('#sys-btn-adm'),bo=$('#sys-btn-order');
+ if(d)d.hidden=which!=='dep';if(l)l.hidden=which!=='lock';if(a)a.hidden=which!=='adm';if(o)o.hidden=which!=='order';
+ if(bd)bd.classList.toggle('on',which==='dep');if(bl)bl.classList.toggle('on',which==='lock');if(ba)ba.classList.toggle('on',which==='adm');if(bo)bo.classList.toggle('on',which==='order');
 }
 function sysRender(){
  var d=sysInfo||{};
@@ -2538,6 +2659,183 @@ async function sysAdmToggle(x,btn){
  var ba=$('#sys-btn-adm');if(ba)ba.addEventListener('click',function(){sysShowCard('adm');var q=$('#sys-adm-q');if(q)q.value='';sysAdmLoad()});
  var rf=$('#sys-adm-refresh');if(rf)rf.addEventListener('click',sysAdmLoad);
  var q=$('#sys-adm-q');if(q)q.addEventListener('input',sysAdmRender);
+})();
+
+/* ===================== ترتيب الألعاب ===================== */
+var GZ_ORD_KEY='gz_game_order',gzDefOrd=null;
+function gzGameCards(){var g=$('#games');return g?[].slice.call(g.children).filter(function(c){return c.dataset&&c.dataset.game}):[]}
+function gzDefaultOrder(){if(!gzDefOrd)gzDefOrd=gzGameCards().map(function(c){return c.dataset.game});return gzDefOrd}
+function gzNormOrder(list){
+ var def=gzDefaultOrder(),seen={},out=[];
+ (Array.isArray(list)?list:[]).forEach(function(k){k=String(k);if(def.indexOf(k)>=0&&!seen[k]){seen[k]=1;out.push(k)}});
+ def.forEach(function(k){if(!seen[k]){seen[k]=1;out.push(k)}});
+ return out;
+}
+function gzApplyOrder(list){
+ var g=$('#games');if(!g)return;
+ var seq=gzNormOrder(list),cards=gzGameCards(),map={};
+ if(cards.map(function(c){return c.dataset.game}).join()===seq.join())return;
+ cards.forEach(function(c){map[c.dataset.game]=c});
+ var frag=document.createDocumentFragment();
+ seq.forEach(function(k){if(map[k])frag.appendChild(map[k])});
+ g.appendChild(frag);
+}
+async function gzLoadOrder(){
+ try{
+  var r=await getClient().rpc('get_game_order');
+  if(r.error||!Array.isArray(r.data))return;
+  gzApplyOrder(r.data);
+  try{localStorage.setItem(GZ_ORD_KEY,JSON.stringify(r.data))}catch(e){}
+ }catch(e){}
+}
+(function(){
+ gzDefaultOrder();
+ try{var c=JSON.parse(localStorage.getItem(GZ_ORD_KEY)||'null');if(Array.isArray(c)&&c.length)gzApplyOrder(c)}catch(e){}
+ gzLoadOrder();setInterval(gzLoadOrder,60000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)gzLoadOrder()});
+})();
+
+/* ----- لوحة الأدمن: ترتيب الألعاب ----- */
+var ordCur=[],ordSaved=[],ordBusy=false,ordFlash=null,ordFocus=null;
+function ordInfo(k){
+ var c=gzGameCards().filter(function(x){return x.dataset.game===k})[0],o={name:DIF_NAMES[k]||k,desc:'',img:'',a:'#6d3df0',b:'#1c1640'};
+ if(!c)return o;
+ var b=c.querySelector('.meta b'),s=c.querySelector('.meta small'),p=c.querySelector('.ph');
+ if(b&&b.textContent.trim())o.name=b.textContent.trim();
+ if(s)o.desc=s.textContent.trim();
+ o.a=c.style.getPropertyValue('--a')||o.a;o.b=c.style.getPropertyValue('--b')||o.b;
+ if(p){try{var bi=getComputedStyle(p).backgroundImage;if(bi&&bi!=='none')o.img=bi}catch(e){}}
+ return o;
+}
+function ordMovedCount(){var n=0;ordCur.forEach(function(k,i){if(ordSaved[i]!==k)n++});return n}
+function ordUpdateBar(){
+ var m=ordMovedCount(),dirty=m>0,st=$('#ord-state'),ct=$('#ord-count');
+ if(st){st.textContent=dirty?'● تغييرات غير محفوظة ('+m+' لعبة اتحركت)':'✔ الترتيب محفوظ';st.className='ord-state'+(dirty?' dirty':'')}
+ if(ct)ct.textContent='عدد الألعاب: '+ordCur.length;
+ var sv=$('#ord-save'),un=$('#ord-undo'),df=$('#ord-def');
+ if(sv)sv.disabled=!dirty||ordBusy;if(un)un.disabled=!dirty||ordBusy;
+ if(df)df.disabled=ordBusy||ordCur.join()===gzDefaultOrder().join();
+}
+function ordMove(k,to,act){
+ var i=ordCur.indexOf(k);to=Math.max(0,Math.min(ordCur.length-1,to));
+ if(i<0||i===to){ordRender();return}
+ ordCur.splice(i,1);ordCur.splice(to,0,k);ordFlash=k;ordFocus=act?{k:k,act:act}:null;sysMsg('ord-msg','');ordRender();
+}
+function ordRender(){
+ var box=$('#ord-list');if(!box)return;box.textContent='';
+ var n=ordCur.length;
+ ordCur.forEach(function(k,i){
+  var inf=ordInfo(k),si=ordSaved.indexOf(k);
+  var it=document.createElement('div');it.className='ord-item'+(si!==i?' moved':'');it.dataset.k=k;
+  var g=document.createElement('button');g.type='button';g.className='ord-grip';g.dataset.act='grip';g.textContent='⠿';
+  g.setAttribute('aria-label','اسحب لتغيير مكان '+inf.name+' (أو استخدم أسهم الكيبورد)');
+  g.addEventListener('pointerdown',function(e){ordDrag(e,it,g)});
+  g.addEventListener('keydown',function(e){
+   if(e.key==='ArrowUp'){e.preventDefault();ordMove(k,ordCur.indexOf(k)-1,'grip')}
+   else if(e.key==='ArrowDown'){e.preventDefault();ordMove(k,ordCur.indexOf(k)+1,'grip')}
+  });
+  var pos=document.createElement('input');pos.type='number';pos.className='ord-pos';pos.min=1;pos.max=n;pos.value=i+1;pos.inputMode='numeric';pos.dir='ltr';
+  pos.setAttribute('aria-label','مكان '+inf.name);
+  pos.addEventListener('focus',function(){pos.select()});
+  pos.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pos.blur()}});
+  pos.addEventListener('change',function(){var v=parseInt(sysDigits(pos.value),10);if(!v){pos.value=ordCur.indexOf(k)+1;return}ordMove(k,v-1)});
+  var th=document.createElement('span');th.className='ord-th';
+  th.style.backgroundImage=(inf.img?inf.img+',':'')+'linear-gradient(135deg,'+inf.a+','+inf.b+')';
+  var tx=document.createElement('span');tx.className='ord-tx';
+  var nm=document.createElement('b');nm.textContent=inf.name;tx.appendChild(nm);
+  if(inf.desc){var sm=document.createElement('small');sm.textContent=inf.desc;tx.appendChild(sm)}
+  if(si!==i){var w=document.createElement('span');w.className='ord-was';w.textContent='كانت رقم '+(si+1);tx.appendChild(w)}
+  var bt=document.createElement('span');bt.className='ord-btns';
+  function mk(txt,title,act,dis,cls){var b=document.createElement('button');b.type='button';b.textContent=txt;b.title=title;b.setAttribute('aria-label',title+' — '+inf.name);b.dataset.act=act;b.disabled=dis;if(cls)b.className=cls;
+   b.addEventListener('click',function(){var c=ordCur.indexOf(k);ordMove(k,act==='top'?0:act==='bot'?ordCur.length-1:act==='up'?c-1:c+1,act)});return b}
+  bt.appendChild(mk('⤒','نقل لأول القائمة','top',i===0,'ord-ext'));
+  bt.appendChild(mk('▲','تحريك لفوق','up',i===0));
+  bt.appendChild(mk('▼','تحريك لتحت','down',i===n-1));
+  bt.appendChild(mk('⤓','نقل لآخر القائمة','bot',i===n-1,'ord-ext'));
+  it.appendChild(g);it.appendChild(pos);it.appendChild(th);it.appendChild(tx);it.appendChild(bt);box.appendChild(it);
+ });
+ ordUpdateBar();
+ if(ordFlash){
+  var fk=ordFlash;ordFlash=null;
+  var fe=[].slice.call(box.children).filter(function(x){return x.dataset.k===fk})[0];
+  if(fe){fe.classList.add('flash');setTimeout(function(){fe.classList.remove('flash')},800);try{fe.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+ }
+ if(ordFocus){
+  var of=ordFocus;ordFocus=null;
+  var el=[].slice.call(box.children).filter(function(x){return x.dataset.k===of.k})[0];
+  if(el){var f=el.querySelector('[data-act="'+of.act+'"]');if(!f||f.disabled)f=el.querySelector('[data-act="grip"]');if(f)try{f.focus({preventScroll:true})}catch(e){f.focus()}}
+ }
+}
+function ordDrag(e,it,grip){
+ if(ordBusy)return;
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ e.preventDefault();
+ var list=$('#ord-list'),panel=$('#admin-panel'),startY=e.clientY,lastY=e.clientY,raf=0,active=true;
+ try{grip.setPointerCapture(e.pointerId)}catch(x){}
+ it.classList.add('drag');list.classList.add('dragging');
+ function upd(){
+  it.style.transform='translateY('+(lastY-startY)+'px)';
+  var guard=0;
+  while(guard++<80){
+   var r=it.getBoundingClientRect(),mid=r.top+r.height/2,nx=it.nextElementSibling,pv=it.previousElementSibling;
+   if(nx&&mid>nx.getBoundingClientRect().top+nx.offsetHeight/2){list.insertBefore(nx,it)}
+   else if(pv&&mid<pv.getBoundingClientRect().top+pv.offsetHeight/2){list.insertBefore(it,pv)}
+   else break;
+   var a=it.getBoundingClientRect().top;startY+=a-r.top;
+   it.style.transform='translateY('+(lastY-startY)+'px)';
+  }
+ }
+ function tick(){
+  if(!active)return;
+  var vh=window.innerHeight,s=0;
+  if(lastY<90)s=-Math.ceil((90-lastY)/5);else if(lastY>vh-90)s=Math.ceil((lastY-(vh-90))/5);
+  if(s&&panel){var b=panel.scrollTop;panel.scrollTop=b+s;var d=panel.scrollTop-b;if(d){startY-=d;upd()}}
+  raf=requestAnimationFrame(tick);
+ }
+ function mv(ev){lastY=ev.clientY;upd()}
+ function end(){
+  if(!active)return;active=false;cancelAnimationFrame(raf);
+  grip.removeEventListener('pointermove',mv);grip.removeEventListener('pointerup',end);grip.removeEventListener('pointercancel',end);grip.removeEventListener('lostpointercapture',end);
+  try{grip.releasePointerCapture(e.pointerId)}catch(x){}
+  var k=it.dataset.k;
+  it.style.transform='';it.classList.remove('drag');list.classList.remove('dragging');
+  ordCur=[].slice.call(list.children).map(function(c){return c.dataset.k});
+  ordFlash=k;ordFocus={k:k,act:'grip'};sysMsg('ord-msg','');ordRender();
+ }
+ grip.addEventListener('pointermove',mv);grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);grip.addEventListener('lostpointercapture',end);
+ raf=requestAnimationFrame(tick);
+}
+async function ordLoad(){
+ sysMsg('ord-msg','');
+ var def=gzDefaultOrder();ordCur=def.slice();ordSaved=def.slice();ordRender();
+ if(!admIsAdmin())return;
+ try{
+  var r=await getClient().rpc('get_game_order');if(r.error)throw r.error;
+  ordSaved=gzNormOrder(r.data);ordCur=ordSaved.slice();ordRender();
+ }catch(e){sysMsg('ord-msg','تعذر تحميل الترتيب المحفوظ: '+(e.message||'')+' (هل شغّلت ملف 14_game_order.sql؟)')}
+}
+async function ordSave(){
+ if(ordBusy||!ordMovedCount())return;
+ var isDef=ordCur.join()===gzDefaultOrder().join(),m=ordMovedCount();
+ var ok=await sysConfirm({title:'حفظ ترتيب الألعاب',lines:[isDef?'هيرجع ترتيب الألعاب للترتيب الأصلي للموقع.':'هيتغيّر مكان '+m+' لعبة في الصفحة الرئيسية.','الترتيب الجديد هيظهر لكل اللاعبين تلقائياً خلال لحظات (أو أول ما يفتحوا الموقع).'],ok:'نعم، احفظ الترتيب'});
+ if(!ok)return;
+ ordBusy=true;ordUpdateBar();sysMsg('ord-msg','جارٍ الحفظ…',true);
+ try{
+  var r=await getClient().rpc('admin_set_game_order',{p_order:isDef?[]:ordCur});if(r.error)throw r.error;
+  ordSaved=ordCur.slice();gzApplyOrder(ordCur);
+  try{localStorage.setItem(GZ_ORD_KEY,JSON.stringify(isDef?[]:ordCur))}catch(e){}
+  ordBusy=false;ordRender();sysMsg('ord-msg','تم حفظ ترتيب الألعاب ✔ وبقى ظاهر لكل اللاعبين.',true);
+ }catch(e){ordBusy=false;ordUpdateBar();sysMsg('ord-msg','تعذر الحفظ: '+(e.message||'خطأ')+' (هل شغّلت ملف 14_game_order.sql؟)')}
+}
+(function(){
+ var bo=$('#sys-btn-order');if(bo)bo.addEventListener('click',function(){sysShowCard('order');ordLoad()});
+ var rf=$('#ord-refresh');if(rf)rf.addEventListener('click',async function(){
+  if(ordMovedCount()){var ok=await sysConfirm({title:'تحديث الترتيب',lines:['فيه تغييرات لسه ما اتحفظتش. لو حدّثت هتضيع.'],ok:'حدّث وامسح التغييرات'});if(!ok)return}
+  ordLoad();
+ });
+ var sv=$('#ord-save');if(sv)sv.addEventListener('click',ordSave);
+ var un=$('#ord-undo');if(un)un.addEventListener('click',function(){ordCur=ordSaved.slice();sysMsg('ord-msg','');ordRender()});
+ var df=$('#ord-def');if(df)df.addEventListener('click',function(){ordCur=gzDefaultOrder().slice();sysMsg('ord-msg','رجّعنا الترتيب الأصلي في القائمة. اضغط «حفظ الترتيب» عشان يتطبق على اللاعبين.',true);ordRender()});
 })();
 
 /* ----- حذف حساب لاعب ----- */
