@@ -12578,7 +12578,10 @@ body>header #acc-open{order:3}
 /* اللوجو لوحده يمين، والباقي مجموعة شمال */
 body>header{padding:8px clamp(12px,3vw,36px)!important}
 body>header .brand{flex:0 0 auto;margin-left:auto!important;color:#ffe08b}
-@media(max-width:480px){body>header .brand{width:min-content;font-size:clamp(17px,5.2vw,22px)!important;font-weight:900}}
+body>header .brand{display:block!important;white-space:nowrap;direction:ltr;font-weight:900;font-size:clamp(15px,4.9vw,26px)!important;letter-spacing:0!important;color:#111!important;text-shadow:none!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body>header .brand{color:#ffd35a!important}}
+:root[data-theme="dark"] body>header .brand{color:#ffd35a!important}
+@media(max-width:360px){body>header{gap:4px!important;padding-inline:7px!important}body>header #profile-coins{padding:0 6px!important}body>header #wallet-open,body>header #acc-open{padding:0 6px!important}}
 /* قايمة حسابي تنزلق من الشمال */
 #acc{background:rgba(10,6,30,0);transition:background .55s}
 #acc.on{background:rgba(10,6,30,.6)}
