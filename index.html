@@ -1315,7 +1315,8 @@ html.site-locked,html.site-locked body{overflow:hidden!important}
    <button class="adm-tile t7" type="button" data-sec="support"><span class="ic">🎧</span><b>استفسار العملاء</b><small>رسائل اللاعبين من كل الأرقام والرد عليها</small><span class="bd" id="bd-support"></span></button>
    <button class="adm-tile t8" type="button" data-sec="pwreq"><span class="ic">🔑</span><b>طلبات كلمة المرور</b><small>اللاعبون اللي نسوا الباسورد: ابعتها واتساب وامسح الطلب</small><span class="bd" id="bd-pw" style="background:#25d366"></span></button>
    <button class="adm-tile t9" type="button" data-sec="push"><span class="ic">🔔</span><b>الإشعارات</b><small>إرسال إشعار بلعبة جديدة أو تحديث لكل اللاعبين</small></button>
-   <button class="adm-tile t10" type="button" data-sec="system" style="border-top:4px solid #0ea5e9"><span class="ic">⚙️</span><b>تعديل في النظام</b><small>رقم الإيداع · غلق الموقع بالكامل · كلمة سر الفتح · ترتيب الألعاب</small></button>
+   <button class="adm-tile" type="button" data-sec="app" style="border-top:4px solid #22c55e"><span class="ic">📱</span><b>التطبيق</b><small>إرسال تحديث لتطبيق أندرويد</small></button>
+    <button class="adm-tile t10" type="button" data-sec="system" style="border-top:4px solid #0ea5e9"><span class="ic">⚙️</span><b>تعديل في النظام</b><small>رقم الإيداع · غلق الموقع بالكامل · كلمة سر الفتح · ترتيب الألعاب</small></button>
   </div>
   <div class="adm-sec" id="sec-system" hidden>
   <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
@@ -1422,6 +1423,23 @@ html.site-locked,html.site-locked body{overflow:hidden!important}
      <div class="pn-prev" id="pn-prev"><img id="pn-prev-img" alt="" hidden><div><b id="pn-prev-t">—</b><div class="admin-note" id="pn-prev-b"></div></div></div>
      <button class="admin-action ok" id="pn-send" type="button">🚀 إرسال للجميع</button>
      <p class="admin-note" id="pn-msg" role="status"></p>
+    </div></div>
+  </div>
+  <div class="adm-sec" id="sec-app" hidden>
+   <button class="adm-back" type="button">↩ رجوع لمركز التحكم</button>
+   <div class="admin-card"><h3>التطبيق</h3>
+    <button class="admin-action" id="au-toggle" type="button" aria-expanded="false">🔄 تحديث التطبيق</button>
+    <div class="pn-form" id="au-form" hidden>
+     <p class="admin-note" id="au-state">—</p>
+     <label for="au-kind">نوع الإشعار</label>
+     <select id="au-kind"><option value="forced">⛔ تحديث إجباري</option><option value="optional">🆕 تحديث اختياري</option><option value="notice">📣 تنبيه فقط (بدون تحميل)</option></select>
+     <label for="au-title">العنوان</label><input id="au-title" type="text" maxlength="80">
+     <label for="au-body">الرسالة</label><textarea id="au-body" rows="3" maxlength="300"></textarea>
+     <label for="au-url">رابط APK على GitHub</label><input id="au-url" type="url" dir="ltr" value="https://github.com/King-Cash/King-Cash/releases/latest/download/app.apk">
+     <label for="au-ver">رقم الإصدار الجديد (versionCode)</label><input id="au-ver" type="number" min="1" step="1" value="2">
+     <button class="admin-action ok" id="au-send" type="button">🚀 إرسال للتطبيق</button>
+     <button class="admin-action" id="au-stop" type="button">إيقاف الإشعار الحالي</button>
+     <p class="admin-note" id="au-msg" role="status"></p>
     </div></div>
   </div>
   <div class="adm-sec" id="sec-pwreq" hidden>
@@ -2183,7 +2201,57 @@ async function loadPwReq(){
  });
 }
 var pwr=$('#pwr-refresh');if(pwr)pwr.addEventListener('click',function(){loadPwReq()});
-var ADM_SECS=['add','dif','req','players','active','monitor','support','pwreq','push','system'];
+/* ===== تحديث التطبيق ===== */
+(function(){
+ var TXT={forced:['تحديث جديد إجباري','يجب تحديث التطبيق للاستمرار.'],optional:['يوجد تحديث جديد','حدّث التطبيق للحصول على آخر التحسينات.'],notice:['تنبيه','']};
+ var URL_OK=/^https:\/\/(github\.com|raw\.githubusercontent\.com)\/.+\.apk$/;
+ var kind=$('#au-kind'),title=$('#au-title'),body=$('#au-body');
+ function say(t){$('#au-msg').textContent=t}
+ function fill(){title.value=TXT[kind.value][0];body.value=TXT[kind.value][1]}
+ kind.addEventListener('change',fill);fill();
+ async function call(n,a){var r=await getClient().rpc(n,a||{});if(r.error)throw r.error;return r.data}
+ async function state(){try{var d=await call('gz_app_update_get');$('#au-state').textContent=d&&d.active?'الإشعار الحالي: '+d.title+' (إصدار '+d.version_code+')':'لا يوجد إشعار مُفعّل حالياً'}catch(e){$('#au-state').textContent='شغّل ملف 13_app_update.sql في Supabase'}}
+ $('#au-toggle').addEventListener('click',function(){var f=$('#au-form');f.hidden=!f.hidden;this.setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden)state()});
+ $('#au-send').addEventListener('click',async function(){
+  var url=$('#au-url').value.trim(),ver=Number($('#au-ver').value),k=kind.value;
+  if(!title.value.trim()){say('اكتب عنوان الإشعار');return}
+  if(k!=='notice'&&(!URL_OK.test(url)||!Number.isInteger(ver)||ver<1)){say('راجع رابط APK (من GitHub وينتهي بـ .apk) ورقم الإصدار');return}
+  var ok=await sysConfirm({title:'إرسال للتطبيق',lines:[title.value,k==='forced'?'المستخدمين مش هيقدروا يستخدموا التطبيق غير بعد التحديث. تأكد إنك جربت الرابط وإن النسخة الجديدة فيها getVersionCode.':'هيظهر لمستخدمي التطبيق.'],ok:'إرسال'});
+  if(!ok)return;
+  try{await call('admin_app_update_send',{p_kind:k,p_title:title.value.trim(),p_message:body.value.trim(),p_url:url,p_version:ver||1});say('تم الإرسال ✔');state()}catch(e){say('تعذر الإرسال: '+e.message)}
+ });
+ $('#au-stop').addEventListener('click',async function(){try{await call('admin_app_update_stop');say('تم إيقاف الإشعار ✔');state()}catch(e){say('تعذر الإيقاف: '+e.message)}});
+
+ /* يظهر داخل تطبيق أندرويد فقط */
+ var app=window.KingCashAndroid;if(!app)return;
+ var dlg=null,cur=null;
+ function mine(){try{return Number(app.getVersionCode())||1}catch(e){return 1}}
+ function seen(v){try{if(v)localStorage.setItem('gz_app_seen',v);return localStorage.getItem('gz_app_seen')}catch(e){return null}}
+ function hide(){cur=null;if(dlg){dlg.close();dlg.remove();dlg=null}}
+ function el(tag,text,css){var e=document.createElement(tag);e.textContent=text;e.style.cssText=css;return e}
+ function show(d){
+  hide();cur=d;dlg=document.createElement('dialog');dlg.dir='rtl';
+  dlg.style.cssText='width:min(340px,88vw);border:0;border-radius:20px;padding:24px;text-align:center;background:var(--panel);color:var(--ink)';
+  var btn='display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;font-family:inherit;font-weight:800;font-size:16px;';
+  dlg.append(el('div','📱','font-size:44px'),el('h3',d.title,'margin:8px 0'),el('p',d.message,'margin:0 0 8px;white-space:pre-line'));
+  if(d.kind!=='notice'){var u=el('button','تحديث',btn+'background:#16a34a;color:#fff');u.onclick=function(){if(URL_OK.test(d.apk_url))location.href=d.apk_url};dlg.append(u)}
+  if(d.kind!=='forced'){var c=el('button',d.kind==='notice'?'حسناً':'لاحقاً',btn+'background:var(--line);color:var(--ink)');c.onclick=function(){seen(d.updated_at);hide()};dlg.append(c)}
+  dlg.addEventListener('cancel',function(e){e.preventDefault()});
+  dlg.addEventListener('close',function(){if(cur&&cur.kind==='forced')setTimeout(function(){if(cur)show(cur)},0)});
+  document.body.append(dlg);dlg.showModal();
+ }
+ async function check(){
+  try{
+   var d=await call('gz_app_update_get');
+   var need=d&&d.active&&(d.kind==='notice'||d.version_code>mine())&&(d.kind==='forced'||seen()!==d.updated_at);
+   if(!need){hide();return}
+   if(!cur||cur.updated_at!==d.updated_at)show(d);
+  }catch(e){}
+ }
+ setTimeout(check,1500);setInterval(check,60000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+})();
+var ADM_SECS=['app','add','dif','req','players','active','monitor','support','pwreq','push','system'];
 var admTimer=null,admPeriod=null,admMonView='players';
 function admNum(n){return (Number(n)||0).toLocaleString('en-US')}
 function admGame(g){return g?(DIF_NAMES[g]||g):'🏠 في القائمة الرئيسية'}
