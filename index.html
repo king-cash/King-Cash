@@ -2229,13 +2229,36 @@ var pwr=$('#pwr-refresh');if(pwr)pwr.addEventListener('click',function(){loadPwR
  function seen(v){try{if(v)localStorage.setItem('gz_app_seen',v);return localStorage.getItem('gz_app_seen')}catch(e){return null}}
  function hide(){cur=null;if(dlg){dlg.close();dlg.remove();dlg=null}}
  function el(tag,text,css){var e=document.createElement(tag);e.textContent=text;e.style.cssText=css;return e}
+ var css=document.createElement('style');
+ css.textContent='#gz-up{position:fixed;inset:0;margin:auto;width:min(340px,88vw);height:fit-content;max-height:88vh;overflow:auto;padding:0;border:2px solid #ffc93c;border-radius:24px;background:#1c1038;color:#fff;text-align:center;box-shadow:0 24px 70px #000c}'
+ +'#gz-up::backdrop{background:rgba(5,2,14,.88)}'
+ +'#gz-up header{background:#35195f;padding:22px 16px 18px}#gz-up header span{display:inline-grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#ffc93c;color:#1c1038}'
+ +'#gz-up h3{margin:14px 0 0;font-size:21px;line-height:1.5;color:#fff}#gz-up .b{padding:18px 20px 20px}#gz-up p{margin:0 0 16px;font-size:15px;line-height:1.8;color:#d9d0f0;white-space:pre-line}'
+ +'#gz-up button{display:block;width:100%;padding:14px;border:0;border-radius:14px;font-family:inherit;font-size:16px;font-weight:800;background:#ffc93c;color:#1c1038}'
+ +'#gz-up button.l{margin-top:8px;background:transparent;color:#d9d0f0}#gz-up button:disabled{opacity:.6}'
+ +'#gz-up progress{width:100%;height:10px;margin-bottom:12px;accent-color:#ffc93c}';
+ document.head.append(css);
+ function add(to,tag,text){var e=document.createElement(tag);if(text)e.textContent=text;to.append(e);return e}
  function show(d){
-  hide();cur=d;dlg=document.createElement('dialog');dlg.dir='rtl';
-  dlg.style.cssText='width:min(340px,88vw);border:0;border-radius:20px;padding:24px;text-align:center;background:var(--panel);color:var(--ink)';
-  var btn='display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;font-family:inherit;font-weight:800;font-size:16px;';
-  dlg.append(el('div','📱','font-size:44px'),el('h3',d.title,'margin:8px 0'),el('p',d.message,'margin:0 0 8px;white-space:pre-line'));
-  if(d.kind!=='notice'){var u=el('button','تحديث',btn+'background:#16a34a;color:#fff');u.onclick=function(){if(URL_OK.test(d.apk_url))location.href=d.apk_url};dlg.append(u)}
-  if(d.kind!=='forced'){var c=el('button',d.kind==='notice'?'حسناً':'لاحقاً',btn+'background:var(--line);color:var(--ink)');c.onclick=function(){seen(d.updated_at);hide()};dlg.append(c)}
+  hide();cur=d;dlg=document.createElement('dialog');dlg.id='gz-up';dlg.dir='rtl';
+  var head=add(dlg,'header');
+  add(head,'span').innerHTML='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
+  add(head,'h3',d.title);
+  var box=add(dlg,'div');box.className='b';add(box,'p',d.message);
+  if(d.kind!=='notice'){
+   var bar=add(box,'progress');bar.max=100;bar.hidden=true;
+   var u=add(box,'button','تحديث الآن');u.type='button';
+   window.gzUpdateState=function(n){
+    bar.hidden=n<0||n>=100;bar.value=n;u.disabled=n>=0&&n<100;
+    u.textContent=n<0?'فشل التحميل، حاول تاني':n>=100?'تثبيت التحديث':'جارٍ التحميل '+n+'%';
+   };
+   u.onclick=function(){
+    if(!URL_OK.test(d.apk_url))return;
+    if(typeof app.downloadUpdate==='function'){window.gzUpdateState(0);app.downloadUpdate(d.apk_url)}
+    else location.href=d.apk_url;
+   };
+  }
+  if(d.kind!=='forced'){var c=add(box,'button',d.kind==='notice'?'حسناً':'لاحقاً');c.type='button';c.className='l';c.onclick=function(){seen(d.updated_at);hide()}}
   dlg.addEventListener('cancel',function(e){e.preventDefault()});
   dlg.addEventListener('close',function(){if(cur&&cur.kind==='forced')setTimeout(function(){if(cur)show(cur)},0)});
   document.body.append(dlg);dlg.showModal();
